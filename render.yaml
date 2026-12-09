@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: v2v-london-project-dashboard
+    runtime: node
+    buildCommand: ""
+    startCommand: node server.js

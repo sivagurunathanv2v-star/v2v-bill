@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V2V Tech | London Project – Budget &amp; Expenditure Dashboard</title>
+<link rel="icon" type="image/png" href="v2v-logo.png">
+<style>
+  :root {
+    --sidebar-bg-1: #0b1c36;
+    --sidebar-bg-2: #1a1040;
+    --header-bg-1: #0d2342;
+    --header-bg-2: #241954;
+    --accent: #6c3ce9;
+    --accent-light: #8f65ff;
+    --blue: #1677ff;
+    --cyan: #13c2c2;
+    --green: #16805a;
+    --green-bg: #e6f6ef;
+    --red: #cf2e2e;
+    --red-bg: #fdeaea;
+    --amber: #b86b00;
+    --amber-bg: #fff3dc;
+    --slate: #5c6f84;
+    --slate-bg: #eef2f6;
+    --ink: #13263c;
+    --muted: #607285;
+    --line: #dde5ee;
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --shadow: 0 6px 22px rgba(13, 35, 66, 0.07);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.45;
+  }
+
+  /* App Shell */
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, rgba(11, 28, 54, 0.74) 0%, rgba(26, 16, 64, 0.86) 100%), url("sidebar-bg.jpg") center/cover no-repeat;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 30;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .sidebar-brand {
+    padding: 18px 18px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .sidebar-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: #ffffff;
+    padding: 4px;
+    object-fit: contain;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+  .sidebar-brand-text h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: #fff;
+  }
+  .sidebar-brand-text span {
+    display: block;
+    font-size: 11px;
+    color: #b7c8e0;
+    margin-top: 2px;
+  }
+
+  .sidebar-nav {
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 11px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #c8d7ea;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.16s, color 0.16s, transform 0.12s;
+  }
+  .nav-btn:hover {
+    background: rgba(255,255,255,0.09);
+    color: #fff;
+  }
+  .nav-btn.active {
+    background: linear-gradient(90deg, #1b74e4 0%, #6c3ce9 100%);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(27, 116, 228, 0.35);
+  }
+  .nav-btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+  .nav-pill {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+  }
+
+  .sidebar-footer {
+    padding: 14px 18px 18px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+  .skyline-art {
+    width: 100%;
+    height: 68px;
+    opacity: 0.32;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .sidebar-footer strong {
+    display: block;
+    font-size: 14px;
+    color: #fff;
+  }
+  .sidebar-footer span {
+    font-size: 11.5px;
+    color: #9cb3ce;
+  }
+
+  /* Main Area */
+  .main-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top Header */
+  .topbar {
+    background: linear-gradient(110deg, var(--header-bg-1) 0%, var(--header-bg-2) 65%, #193e72 100%);
+    color: #fff;
+    padding: 14px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .topbar-skyline {
+    position: absolute;
+    right: 210px;
+    bottom: 0;
+    height: 58px;
+    opacity: 0.16;
+    pointer-events: none;
+  }
+  .topbar-title-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 1;
+  }
+  .mobile-menu-btn {
+    display: none;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    color: #fff;
+    border-radius: 8px;
+    padding: 7px 10px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .topbar-title-group h1 {
+    margin: 0;
+    font-size: clamp(16px, 2vw, 21px);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .topbar-title-group p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: #c7d9ee;
+  }
+  .topbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 1;
+    flex-wrap: wrap;
+  }
+  .period-chip {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  .period-chip span {
+    display: block;
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #aac3df;
+    letter-spacing: 0.05em;
+  }
+  .period-chip strong { font-size: 12.5px; }
+  .status-pill-top {
+    background: rgba(22, 128, 90, 0.25);
+    border: 1px solid rgba(98, 224, 174, 0.45);
+    color: #a8f5d5;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  /* Content */
+  .content {
+    padding: 22px 26px 34px;
+    max-width: 1580px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .section-head p {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .head-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--ink);
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.14s, border-color 0.14s, box-shadow 0.14s;
+  }
+  .btn:hover { background: #f8fafc; border-color: #c5d2e0; }
+  .btn.primary {
+    background: linear-gradient(135deg, #1677ff, #5b3ce6);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(22, 119, 255, 0.25);
+  }
+  .btn.primary:hover { filter: brightness(1.05); }
+  .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(175px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card.tint-blue { background: linear-gradient(135deg, #f3f8ff, #ffffff); }
+  .kpi-card.tint-cyan { background: linear-gradient(135deg, #eefbfb, #ffffff); }
+  .kpi-card.tint-red { background: linear-gradient(135deg, #fff3f3, #ffffff); }
+  .kpi-card.tint-green { background: linear-gradient(135deg, #eefaf4, #ffffff); }
+  .kpi-card.tint-purple { background: linear-gradient(135deg, #f5f1ff, #ffffff); }
+
+  .kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 19px;
+    font-weight: 800;
+  }
+  .kpi-icon.blue { background: #e3efff; color: #1677ff; }
+  .kpi-icon.cyan { background: #dcf7f7; color: #0e9f9f; }
+  .kpi-icon.red { background: #fde5e5; color: #cf2e2e; }
+  .kpi-icon.green { background: #dff4ea; color: #16805a; }
+  .kpi-icon.purple { background: #ede5ff; color: #6c3ce9; }
+
+  .kpi-body { min-width: 0; }
+  .kpi-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 2px 0;
+    color: var(--ink);
+  }
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .text-red { color: var(--red) !important; }
+  .text-green { color: var(--green) !important; }
+  .text-amber { color: var(--amber) !important; }
+
+  /* Ring progress */
+  .ring-wrap {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+  }
+
+  /* Analytics Row */
+  .charts-grid-3 {
+    display: grid;
+    grid-template-columns: 1.15fr 1.15fr 0.9fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .panel-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .panel-card h3 {
+    margin: 0 0 14px;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .chart-split {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-width: 170px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 13px;
+  }
+  .legend-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+  .legend-item strong { display: block; font-size: 13px; }
+  .legend-item span { font-size: 12px; color: var(--muted); }
+
+  .summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: #f8fafc;
+    border: 1px solid #edf2f7;
+    font-size: 13px;
+  }
+  .summary-row strong { font-size: 14px; }
+
+  /* Four Major Folders Strip */
+  .folders-hero-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .folder-tile {
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 15px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .folder-tile:hover {
+    border-color: #93b8f8;
+    transform: translateY(-2px);
+  }
+  .folder-tile.active {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, #f6f2ff 0%, #ffffff 100%);
+    box-shadow: 0 8px 20px rgba(108, 60, 233, 0.15);
+  }
+  .folder-tile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .folder-badge-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    background: #edf3ff;
+    color: #1677ff;
+  }
+  .folder-tile.active .folder-badge-icon {
+    background: #6c3ce9;
+    color: #fff;
+  }
+  .folder-count-tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #eef2f6;
+    color: var(--ink);
+  }
+  .folder-tile-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .folder-tile-amount {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .folder-tile-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  /* Sub-folder chips & separated folder groups */
+  .subfolders-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .subfolder-chip {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(13, 35, 66, 0.05);
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .subfolder-chip:hover { border-color: #93b8f8; background: #f8fbff; }
+  .subfolder-chip.active {
+    background: #6c3ce9;
+    color: #fff;
+    border-color: #6c3ce9;
+  }
+  .subfolder-chip .chip-meta {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.82;
+  }
+
+  .grouped-folders-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .major-group-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .major-group-head {
+    background: linear-gradient(90deg, #0f2c4c 0%, #241954 100%);
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .major-group-head h4 { margin: 0; font-size: 15px; font-weight: 800; }
+  .major-group-head span { font-size: 12.5px; color: #c7d9ee; font-weight: 600; }
+  .major-group-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f8fafc;
+  }
+  .sub-group-details {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .sub-group-details > summary {
+    cursor: pointer;
+    padding: 10px 14px;
+    background: #f3f6fb;
+    font-weight: 800;
+    font-size: 13.5px;
+    color: var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    list-style: none;
+  }
+  .sub-group-details > summary::-webkit-details-marker { display: none; }
+  .sub-group-details[open] > summary {
+    border-bottom: 1px solid var(--line);
+    background: #edf3fc;
+  }
+  .sub-group-meta {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 230px;
+    position: relative;
+  }
+  .search-box input, .toolbar select {
+    width: 100%;
+    border: 1px solid #c9d5e2;
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 13px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .toolbar select { width: auto; min-width: 155px; }
+
+  /* Split Layout (Table + Side Drawer / Preview) */
+  .split-workspace {
+    display: grid;
+    grid-template-columns: 1fr 370px;
+    gap: 16px;
+    align-items: start;
+  }
+  .split-workspace.no-drawer {
+    grid-template-columns: 1fr;
+  }
+
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .table-scroll {
+    overflow: auto;
+    max-height: 66vh;
+  }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.8px;
+  }
+  table.data-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #0f2c4c;
+    color: #fff;
+    padding: 10px 11px;
+    text-align: left;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  table.data-table td {
+    padding: 9px 11px;
+    border-bottom: 1px solid #edf2f7;
+    vertical-align: middle;
+  }
+  table.data-table tbody tr {
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  table.data-table tbody tr:nth-child(even) { background: #fafcff; }
+  table.data-table tbody tr:hover { background: #eef5ff; }
+  table.data-table tbody tr.selected-row {
+    background: #ede6ff !important;
+  }
+  table.data-table tfoot td {
+    position: sticky;
+    bottom: 0;
+    background: #e3ecf5;
+    font-weight: 800;
+    padding: 10px 11px;
+    border-top: 2px solid #b8c8da;
+  }
+  .num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .badge.over { background: var(--red-bg); color: var(--red); }
+  .badge.under { background: var(--green-bg); color: var(--green); }
+  .badge.fully { background: #e3f0ff; color: #1259c3; }
+  .badge.not-used { background: var(--slate-bg); color: var(--slate); }
+  .badge.verified { background: var(--green-bg); color: var(--green); }
+  .badge.support { background: var(--amber-bg); color: var(--amber); }
+
+  /* Right Side Panel (Item Details / Bill Preview) */
+  .side-drawer {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    position: sticky;
+    top: 16px;
+  }
+  .drawer-head {
+    background: #0f2c4c;
+    color: #fff;
+    padding: 13px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .drawer-head h3 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 800;
+  }
+  .drawer-close {
+    background: rgba(255,255,255,0.16);
+    border: 0;
+    color: #fff;
+    border-radius: 6px;
+    padding: 4px 9px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .drawer-body {
+    padding: 15px;
+    max-height: 76vh;
+    overflow-y: auto;
+  }
+
+  .kv-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .kv-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed #e6edf5;
+  }
+  .kv-row span { color: var(--muted); }
+
+  .bill-ref-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+  .bill-ref-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #fafcff;
+    font-size: 12.5px;
+  }
+  .bill-ref-name {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .bill-ref-meta {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .remark-box {
+    width: 100%;
+    min-height: 76px;
+    border: 1px solid #c9d5e2;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    margin-top: 6px;
+    resize: vertical;
+  }
+
+  /* Live Bill Preview Frame */
+  .preview-frame-wrap {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #eef2f6;
+    height: 410px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0 12px;
+  }
+  .preview-frame-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+  }
+  .preview-frame-wrap img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .preview-empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 24px;
+    font-size: 13px;
+  }
+
+  /* Horizontal bar charts */
+  .hbar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .hbar-row {
+    display: grid;
+    grid-template-columns: 155px 1fr 48px;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+  .hbar-label {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hbar-track {
+    height: 14px;
+    background: #eef2f6;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .hbar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+  .hbar-val {
+    text-align: right;
+    font-weight: 700;
+  }
+
+  /* Native Dialog Modal for Fullscreen Bill Viewer */
+  dialog.bill-dialog {
+    width: min(1080px, 94vw);
+    height: 88vh;
+    border: 0;
+    border-radius: 16px;
+    padding: 0;
+    box-shadow: 0 24px 60px rgba(7, 19, 38, 0.45);
+    overflow: hidden;
+  }
+  dialog.bill-dialog::backdrop {
+    background: rgba(9, 20, 40, 0.68);
+    backdrop-filter: blur(3px);
+  }
+  .dialog-inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #fff;
+  }
+  .dialog-head {
+    background: #0f2c4c;
+    color: #fff;
+    padding: 13px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .dialog-head h3 { margin: 0; font-size: 15.5px; }
+  .dialog-body {
+    flex: 1;
+    background: #e9eef4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+  }
+  .dialog-body iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .dialog-body img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    padding: 12px;
+  }
+
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: #0f2c4c;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.22);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Login Gate */
+  .login-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: linear-gradient(135deg, rgba(11, 28, 54, 0.90), rgba(36, 25, 84, 0.92)), url("sidebar-bg.jpg") center/cover no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .login-gate.hidden { display: none; }
+  .login-card {
+    width: min(410px, 100%);
+    background: rgba(255, 255, 255, 0.97);
+    border-radius: 18px;
+    padding: 28px 26px;
+    box-shadow: 0 24px 60px rgba(7, 19, 38, 0.45);
+    text-align: center;
+  }
+  .login-card img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    border-radius: 14px;
+    background: #fff;
+    padding: 4px;
+    box-shadow: 0 4px 14px rgba(13, 35, 66, 0.12);
+    margin-bottom: 10px;
+  }
+  .login-card h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .login-card p {
+    margin: 4px 0 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .login-field {
+    text-align: left;
+    margin-bottom: 13px;
+  }
+  .login-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 5px;
+  }
+  .login-field input {
+    width: 100%;
+    border: 1px solid #c9d5e2;
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .login-error {
+    color: var(--red);
+    font-size: 12.5px;
+    font-weight: 700;
+    min-height: 18px;
+    margin-bottom: 10px;
+  }
+  .lock-btn {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    color: #fff;
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .lock-btn:hover { background: rgba(255,255,255,0.24); }
+
+  /* Excel-like inline editing */
+  .cell-input {
+    width: 100%;
+    min-width: 72px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 5px 7px;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--ink);
+    background: #fff;
+  }
+  .cell-input:focus {
+    outline: 2px solid #6c3ce9;
+    border-color: #6c3ce9;
+  }
+  .cell-input.num-in {
+    text-align: right;
+    min-width: 82px;
+    font-variant-numeric: tabular-nums;
+  }
+  .cell-input.desc-in { min-width: 175px; }
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #e6f6ef;
+    color: #16805a;
+    border: 1px solid #b5e3ce;
+  }
+  .sync-pill.saving { background: #fff3dc; color: #b86b00; border-color: #f3d19e; }
+  .sync-pill.offline { background: #eef2f6; color: #5c6f84; border-color: #cbd5e1; }
+  .btn.active-toggle {
+    background: #16805a;
+    color: #fff;
+    border-color: #16805a;
+  }
+  .btn.danger {
+    color: var(--red);
+    border-color: #f5c2c2;
+  }
+  .btn.danger:hover { background: #fdeaea; }
+
+  /* Responsive */
+  @media (max-width: 1250px) {
+    .kpi-grid { grid-template-columns: repeat(3, minmax(160px, 1fr)); }
+    .charts-grid-3 { grid-template-columns: 1fr 1fr; }
+    .folders-hero-grid { grid-template-columns: repeat(3, minmax(160px, 1fr)); }
+    .split-workspace { grid-template-columns: 1fr; }
+    .side-drawer { position: static; }
+  }
+  @media (max-width: 920px) {
+    .sidebar {
+      position: fixed;
+      left: -270px;
+      transition: left 0.22s ease;
+    }
+    .sidebar.open { left: 0; }
+    .mobile-menu-btn { display: inline-flex; }
+    .charts-grid-3 { grid-template-columns: 1fr; }
+    .folders-hero-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .content { padding: 14px; }
+    .kpi-grid { grid-template-columns: 1fr; }
+    .folders-hero-grid { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .sidebar, .topbar, .toolbar, .head-actions, .side-drawer, .toast { display: none !important; }
+    .content { padding: 0; max-width: none; }
+    .table-scroll { max-height: none; overflow: visible; }
+    .split-workspace { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="loginHeading">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <img src="v2v-logo.png" alt="V2V Tech Logo">
+    <h2 id="loginHeading">V2V TECH | LONDON PROJECT</h2>
+    <p>Sign in with your User ID and Password to view the financial dashboard and bills.</p>
+    <div class="login-field">
+      <label for="loginUser">User ID</label>
+      <input id="loginUser" name="username" type="text" required autocomplete="username" placeholder="Enter User ID">
+    </div>
+    <div class="login-field">
+      <label for="loginPass">Password</label>
+      <input id="loginPass" name="password" type="password" required autocomplete="current-password" placeholder="Enter Password">
+    </div>
+    <div id="loginError" class="login-error"></div>
+    <button type="submit" class="btn primary" style="width:100%;justify-content:center;padding:11px">Unlock Dashboard</button>
+  </form>
+</div>
+
+<div class="app-shell" id="appShell" style="display:none">
+  <!-- Left Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img class="sidebar-logo" src="v2v-logo.png" alt="V2V Tech - Vision To Value Technologies">
+      <div class="sidebar-brand-text">
+        <h2>V2V TECH</h2>
+        <span>Vision To Value Technologies</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Dashboard sections">
+      <button type="button" class="nav-btn active" data-view="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Overview</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="items">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>
+        <span>Budget Items</span>
+        <span class="nav-pill" id="navItemsCount">27</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="bills">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+        <span>Bills &amp; Documents</span>
+        <span class="nav-pill" id="navBillsCount">86</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        <span>Reports &amp; Export</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <svg class="skyline-art" viewBox="0 0 240 70" fill="none" stroke="#8ab4f8" stroke-width="1.6">
+        <path d="M5 65h230M25 65V35l10-12 10 12v30M45 45h40M45 55h40M85 65V22l12-16 12 16v43M109 42h42M109 54h42M151 65V22l12-16 12 16v43M175 45h35M175 55h35"/>
+        <circle cx="212" cy="40" r="18" stroke-dasharray="3 2"/>
+      </svg>
+      <strong>London Project</strong>
+      <span>Financial Management System</span>
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <div class="main-col">
+    <header class="topbar">
+      <svg class="topbar-skyline" viewBox="0 0 360 70" fill="none" stroke="#ffffff" stroke-width="1.5">
+        <path d="M0 68h360M20 68V30h22v38M52 68V18l10-12 10 12v50M86 68V40h30v28M130 68V15h14v53M160 68V36h28v32M220 68V26l14-14 14 14v42"/>
+        <circle cx="295" cy="40" r="22"/>
+      </svg>
+      <div class="topbar-title-group">
+        <button type="button" class="mobile-menu-btn" id="menuToggle">Menu</button>
+        <div>
+          <h1>V2V TECH | LONDON PROJECT</h1>
+          <p>Budget &amp; Expenditure Dashboard &bull; 27 Approved Items &bull; 86 Verified Bills</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <div class="status-pill-top">Workbook Reconciled</div>
+        <button type="button" class="lock-btn" id="logoutBtn">Lock / Sign Out</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- OVERVIEW VIEW -->
+      <section id="view-overview" class="view-panel active">
+        <div class="section-head">
+          <div>
+            <h2>Executive Overview</h2>
+            <p>Consolidated financial status of the London Project (GBP &pound; &amp; INR &#8377;)</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn primary" id="goBillsOverall">View All 86 Bills</button>
+            <button type="button" class="btn" id="goBudgetItems">Inspect 27 Budget Items</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="overview-kpis"></div>
+
+        <div class="charts-grid-3">
+          <div class="panel-card">
+            <h3>Budget vs Actual Spend</h3>
+            <div id="chart-budget-vs-actual"></div>
+          </div>
+          <div class="panel-card">
+            <h3>Budget Status Distribution (27 Items)</h3>
+            <div id="chart-status-dist"></div>
+          </div>
+          <div class="panel-card">
+            <h3>Project Summary</h3>
+            <div class="summary-list" id="overview-summary"></div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="section-head" style="margin-bottom:12px">
+            <div>
+              <h3 style="margin:0">Bill Folders (4 Major Categories)</h3>
+              <p style="margin:2px 0 0;font-size:12.5px;color:var(--muted)">Click any folder to open its bills directly, or click All Bills for the overall view.</p>
+            </div>
+          </div>
+          <div class="folders-hero-grid" id="overview-folders"></div>
+        </div>
+      </section>
+
+      <!-- BUDGET ITEMS VIEW -->
+      <section id="view-items" class="view-panel">
+        <div class="section-head">
+          <div>
+            <h2>Budget Items (<span id="itemsCountLabel">27</span> Approved Items)</h2>
+            <p>Item-wise budget allocation, actual expenditure, and verified bill references</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn primary" id="exportExcelBtn">Export Excel</button>
+            <button type="button" class="btn" id="printBtn">Print / PDF</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <input id="itemSearch" type="search" placeholder="Search by item no., description, or bill reference...">
+          </div>
+          <select id="itemStatusFilter" aria-label="Filter by status">
+            <option value="">All Status</option>
+            <option value="OVER BUDGET">Over Budget</option>
+            <option value="UNDER BUDGET">Under Budget</option>
+            <option value="FULLY UTILIZED">Fully Utilized</option>
+            <option value="NOT UTILIZED">Not Utilized</option>
+          </select>
+          <select id="itemSort" aria-label="Sort items">
+            <option value="default">Sort: Item No.</option>
+            <option value="budget-desc">Approved Budget (High &rarr; Low)</option>
+            <option value="actual-desc">Actual Spend (High &rarr; Low)</option>
+            <option value="bills-desc">Bill Count (High &rarr; Low)</option>
+          </select>
+        </div>
+
+        <div class="split-workspace" id="itemsSplit">
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>S.No</th>
+                    <th>Item</th>
+                    <th>Item Description</th>
+                    <th class="num">Qty</th>
+                    <th class="num">Approved (&pound;)</th>
+                    <th class="num">Approved (&#8377;)</th>
+                    <th class="num">Actual (&pound;)</th>
+                    <th class="num">Actual (&#8377;)</th>
+                    <th class="num">Variance (&pound;)</th>
+                    <th class="num">Bills</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="itemsTbody"></tbody>
+                <tfoot id="itemsTfoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <aside class="side-drawer" id="itemDrawer">
+            <div class="drawer-head">
+              <h3 id="itemDrawerTitle">Item Details</h3>
+            </div>
+            <div class="drawer-body" id="itemDrawerBody">
+              <p class="preview-empty">Select any budget item row to view its details, linked bills, and remarks.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- BILLS & DOCUMENTS VIEW -->
+      <section id="view-bills" class="view-panel">
+        <div class="section-head">
+          <div>
+            <h2 id="billsHeading">All Bills &ndash; Overall View</h2>
+            <p id="billsSubheading">Complete list of verified project bills (86) across 4 major folders &mdash; click any bill to preview it right here</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn primary" id="showAllBillsBtn">All Bills (Overall View)</button>
+            <button type="button" class="btn" id="modeGroupedBtn">Folder-by-Folder View</button>
+            <button type="button" class="btn" id="toggleSupportBtn">Show Supporting Copies (3)</button>
+          </div>
+        </div>
+
+        <div class="folders-hero-grid" id="bills-folder-cards"></div>
+        <div class="subfolders-bar" id="subfolders-bar"></div>
+
+        <div class="kpi-grid" id="bills-kpis"></div>
+
+        <div class="charts-grid-3">
+          <div class="panel-card">
+            <h3>Bills by Major Folder</h3>
+            <div id="chart-bills-folder" class="hbar-list"></div>
+          </div>
+          <div class="panel-card">
+            <h3>Top Vendors by Bill Count</h3>
+            <div id="chart-bills-vendor" class="hbar-list"></div>
+          </div>
+          <div class="panel-card">
+            <h3>Expenditure by Folder</h3>
+            <div id="chart-spend-folder"></div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <input id="billSearch" type="search" placeholder="Search by bill name, invoice ref, vendor, or item...">
+          </div>
+          <select id="billFolderFilter" aria-label="Filter by folder">
+            <option value="">All 4 Major Folders</option>
+          </select>
+          <select id="billVendorFilter" aria-label="Filter by vendor">
+            <option value="">All Vendors</option>
+          </select>
+          <select id="billItemFilter" aria-label="Filter by budget item">
+            <option value="">All Budget Items</option>
+          </select>
+        </div>
+
+        <div class="split-workspace">
+          <div>
+            <div class="table-card" id="billsTableCard">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Bill / Invoice</th>
+                      <th>Folder &amp; Vendor</th>
+                      <th>Budget Item</th>
+                      <th class="num">Amount (&pound;)</th>
+                      <th class="num">Amount (&#8377;)</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="billsTbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="grouped-folders-wrap" id="billsGroupedWrap" style="display:none"></div>
+          </div>
+
+          <aside class="side-drawer">
+            <div class="drawer-head">
+              <h3>Bill Preview</h3>
+              <button type="button" class="drawer-close" id="expandBillBtn" style="display:none">Full Screen</button>
+            </div>
+            <div class="drawer-body" id="billPreviewPane">
+              <div class="preview-empty">Click any bill row or its <strong>View</strong> button to preview the PDF or image directly in this webpage.</div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- REPORTS & EXPORT VIEW -->
+      <section id="view-reports" class="view-panel">
+        <div class="section-head">
+          <div>
+            <h2>Reports &amp; Reconciliation Summary</h2>
+            <p>Folder-wise breakdown, audit notes, and export tools</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn primary" id="repExcelBtn">Download Excel (.xls)</button>
+            <button type="button" class="btn" id="repPrintBtn">Print / Save as PDF</button>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:16px">
+          <h3>4 Major Folders Reconciliation</h3>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Major Folder</th>
+                  <th class="num">Verified Bills</th>
+                  <th class="num">Supporting Copies</th>
+                  <th class="num">Total (INR &#8377;)</th>
+                  <th class="num">Total (GBP &pound;)</th>
+                  <th class="num">Share of Spend</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="reportFoldersBody"></tbody>
+              <tfoot id="reportFoldersFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Workbook &amp; Deployment Notes</h3>
+          <ul style="margin:0;padding-left:20px;color:var(--muted);font-size:13.5px;line-height:1.7">
+            <li><strong>Approved Grant:</strong> &pound;3,920.00 / &#8377;4,93,000.00 across 27 approved budget items.</li>
+            <li><strong>Workbook-Listed Bills:</strong> 86 bills totalling &#8377;4,95,273.00 (&pound;3,937.93) &mdash; net overrun of &pound;17.93 / &#8377;2,273.00.</li>
+            <li><strong>Supporting Copies:</strong> 3 voucher pad files (&#8377;1,909.00) are preserved inside their folders and excluded from bill counts and totals.</li>
+            <li><strong>Web &amp; Render Ready:</strong> All bill links use encoded relative URLs so clicking any bill previews or opens it cleanly when deployed on Render.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Fullscreen Bill Dialog -->
+<dialog id="billDialog" class="bill-dialog" aria-labelledby="dialogTitle">
+  <div class="dialog-inner">
+    <div class="dialog-head">
+      <h3 id="dialogTitle">Bill Document</h3>
+      <div style="display:flex;gap:8px;align-items:center">
+        <a id="dialogDownload" class="btn sm" download>Download</a>
+        <a id="dialogNewTab" class="btn sm" target="_blank" rel="noopener">Open in New Tab</a>
+        <button type="button" class="drawer-close" id="dialogClose">Close</button>
+      </div>
+    </div>
+    <div class="dialog-body" id="dialogBody"></div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+const SOURCE = {"items": [{"serial": 1.0, "itemNo": 1.0, "description": "Solar Panels", "quantity": 2.0, "unitGBP": 180.0, "unitINR": 22637.755102040817, "budgetGBP": 360.0, "budgetINR": 45275.51, "actualCalcGBP": "£508.15, £7.95, £333.94, £7.95", "actualGBP": 857.9947523, "actualCalcINR": "₹63910, ₹1000, ₹42000, ₹1000", "actualINR": 107910.0, "remainingGBP": 0, "remainingINR": 0.0, "varianceGBP": -498.0081896, "varianceINR": -62634.49, "billCount": 4.0, "billRefs": "Bill 1: PI-2627118 \nBill 2: 3. Technical Support - Electrician Installation & Fittings of Main Solar Power Systems (1000).pdf \nBill 3: PI-2627106 \nBill 4: 5. Technical Support - Electrician Installation & Fittings of Main Solar Power Systems (1000).pdf ", "billLinks": null, "verification": "Verified"}, {"serial": 2.0, "itemNo": 2.0, "description": "Battery", "quantity": 1.0, "unitGBP": 220.0, "unitINR": 27668.367346938776, "budgetGBP": 220.0, "budgetINR": 27668.37, "actualCalcGBP": "£7.16, £2.83, £23.85, £3.20, £14.30, £1.32, £1.14, £12.40, £1.98, £31.53, £47.13, £42.55", "actualGBP": 189.385386, "actualCalcINR": "₹900, ₹356, ₹2999, ₹403, ₹1798, ₹166, ₹144, ₹1559, ₹249, ₹3965, ₹5928, ₹5352", "actualINR": 23819.0, "remainingGBP": 30.60642443, "remainingINR": 3849.37, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 12.0, "billRefs": "Bill 1: 1. Friends Mobile Power Bank (900).pdf \nBill 2: 3. 3.7V Battery (2), Jumper Wire (20), Buzzer (1), Project Board (1), Switch (3), LED (2), Resistor (2) (356).pdf \nBill 3: 1. Power Bank Model No. UiPB 3726 (2999).pdf \nBill 4: OD 711509 \nBill 5: BW4043 \nBill 6: #372908 \nBill 7: invoice 375001 \nBill 8: invoice 375009 \nBill 9: #391508 \nBill 10: invoice 3737144 \nBill 11: invoice 3764228 \nBill 12: invoice 3794009 ", "billLinks": null, "verification": "Verified"}, {"serial": 3.0, "itemNo": 3.0, "description": "MPPT Charge Controller", "quantity": 1.0, "unitGBP": 140.0, "unitINR": 17607.142857142855, "budgetGBP": 140.0, "budgetINR": 17607.14, "actualCalcGBP": "£0.00", "actualGBP": 0, "actualCalcINR": "₹0", "actualINR": 0.0, "remainingGBP": 139.9947523, "remainingINR": 17607.14, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 0.0, "billRefs": 0.0, "billLinks": null, "verification": "Verified"}, {"serial": 4.0, "itemNo": 4.0, "description": "Wiring, Connectors & Protection", "quantity": 1.0, "unitGBP": 100.0, "unitINR": 12576.530612244898, "budgetGBP": 100.0, "budgetINR": 12576.53, "actualCalcGBP": "£2.30, £11.45, £41.30", "actualGBP": 55.04492327, "actualCalcINR": "₹289, ₹1440, ₹5194", "actualINR": 6923.0, "remainingGBP": 44.95133975, "remainingINR": 5653.53, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 3.0, "billRefs": "Bill 1: OD 651508 \nBill 2: OD 651508 \nBill 3: INV-031123 ", "billLinks": null, "verification": "Verified"}, {"serial": 5.0, "itemNo": 5.0, "description": "Water Pump", "quantity": 1.0, "unitGBP": 250.0, "unitINR": 31441.326530612245, "budgetGBP": 250.0, "budgetINR": 31441.33, "actualCalcGBP": "£0.00", "actualGBP": 0, "actualCalcINR": "₹0", "actualINR": 0.0, "remainingGBP": 249.9906973, "remainingINR": 31441.33, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 0.0, "billRefs": 0.0, "billLinks": null, "verification": "Verified"}, {"serial": 6.0, "itemNo": 6.0, "description": "Pipelines & Distribution Network", "quantity": 1.0, "unitGBP": 220.0, "unitINR": 27668.367346938776, "budgetGBP": 220.0, "budgetINR": 27668.37, "actualCalcGBP": "£15.90, £15.90, £468.84, £63.51, £1.23, £23.33, £15.90", "actualGBP": 604.6195436, "actualCalcINR": "₹2000, ₹2000, ₹58966, ₹7988, ₹155, ₹2934, ₹2000", "actualINR": 76043.0, "remainingGBP": 0, "remainingINR": 0.0, "varianceGBP": -384.6197821, "varianceINR": -48373.63, "billCount": 7.0, "billRefs": "Bill 1: 2. Technical Support - Plumber Installation & Setup of Main Filtration System (2000).pdf\nBill 2: 4. Technical Support - Plumber Installation & Setup of Main Filtration System (2000).pdf \nBill 3: Quote 189 \nBill 4: 6. Technical Support - Plumber Installation & Setup for Main Smart Valves (8) (2000).pdf\nBill 5: Quote 179 \nBill 6: 1. 1.5-inch FTA PVC (40), 2-inch PVC (35), Thread (5), Shellac (20), 2x1.5 Reducer (55) (155).pdf \nBill 7: OD 277106 ", "billLinks": null, "verification": "Verified"}, {"serial": 7.0, "itemNo": 7.0, "description": "Valves (Manual & Solenoid)", "quantity": 1.0, "unitGBP": 180.0, "unitINR": 22637.755102040817, "budgetGBP": 180.0, "budgetINR": 22637.76, "actualCalcGBP": "£534.79, £19.09", "actualGBP": 553.8761231, "actualCalcINR": "₹67260, ₹2401", "actualINR": 69661.0, "remainingGBP": 0, "remainingINR": 0.0, "varianceGBP": -335.7019957, "varianceINR": -42221.24, "billCount": 2.0, "billRefs": "Bill 1: Quote 178 \nBill 2: OD 113913 ", "billLinks": null, "verification": "Verified"}, {"serial": 8.0, "itemNo": 8.0, "description": "Fertigation Injector System", "quantity": 1.0, "unitGBP": 200.0, "unitINR": 25153.061224489797, "budgetGBP": 200.0, "budgetINR": 25153.06, "actualCalcGBP": "£24.74", "actualGBP": 24.73562853, "actualCalcINR": "₹3111", "actualINR": 3111.0, "remainingGBP": 175.2568975, "remainingINR": 22042.06, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 1.0, "billRefs": "Bill 1: OD 650720 ", "billLinks": null, "verification": "Verified"}, {"serial": 9.0, "itemNo": 9.0, "description": "Filtration System", "quantity": 1.0, "unitGBP": 100.0, "unitINR": 12576.530612244898, "budgetGBP": 100.0, "budgetINR": 12576.53, "actualCalcGBP": "£0.00", "actualGBP": 0, "actualCalcINR": "₹0", "actualINR": 0.0, "remainingGBP": 99.99626302, "remainingINR": 12576.53, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 0.0, "billRefs": 0.0, "billLinks": null, "verification": "Verified"}, {"serial": 10.0, "itemNo": 10.0, "description": "Targeted Spraying Setup", "quantity": 1.0, "unitGBP": 100.0, "unitINR": 12576.530612244898, "budgetGBP": 100.0, "budgetINR": 12576.53, "actualCalcGBP": "£4.76, £40.79, £3.41", "actualGBP": 48.96239167, "actualCalcINR": "₹599, ₹5130, ₹429", "actualINR": 6158.0, "remainingGBP": 51.03387135, "remainingINR": 6418.53, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 3.0, "billRefs": "Bill 1: AG14438 \nBill 2: OD 000322 \nBill 3: OD 586720 ", "billLinks": null, "verification": "Verified"}, {"serial": 11.0, "itemNo": 11.0, "description": "ESP32 Controllers (Main + Sub)", "quantity": 3.0, "unitGBP": 20.0, "unitINR": 2515.3061224489793, "budgetGBP": 60.0, "budgetINR": 7545.92, "actualCalcGBP": "£39.10, £52.47, £56.79", "actualGBP": 148.358114, "actualCalcINR": "₹4917, ₹6599, ₹7143", "actualINR": 18659.0, "remainingGBP": 0, "remainingINR": 0.0, "varianceGBP": -88.3603403, "varianceINR": -11113.08, "billCount": 3.0, "billRefs": "Bill 1: OD 745932 \nBill 2: OD 951526 \nBill 3: invoice 3779022 ", "billLinks": null, "verification": "Verified"}, {"serial": 12.0, "itemNo": 12.0, "description": "Soil Moisture Sensors", "quantity": 3.0, "unitGBP": 25.0, "unitINR": 3144.1326530612246, "budgetGBP": 75.0, "budgetINR": 9432.4, "actualCalcGBP": "£0.24, £69.71, £218.85", "actualGBP": 288.8049614, "actualCalcINR": "₹30, ₹8768, ₹27525", "actualINR": 36323.0, "remainingGBP": 0, "remainingINR": 0.0, "varianceGBP": -213.8077443, "varianceINR": -26890.6, "billCount": 3.0, "billRefs": "Bill 1: 1. Soil & Water Sample Analysis Application - Processing Fee (Lab No. E-694) (30).pdf \nBill 2: invoice 3666440 \nBill 3: invoice 3788950 ", "billLinks": null, "verification": "Verified"}, {"serial": 13.0, "itemNo": 13.0, "description": "BME280 Environmental Sensor", "quantity": 1.0, "unitGBP": 20.0, "unitINR": 2515.3061224489793, "budgetGBP": 20.0, "budgetINR": 2515.31, "actualCalcGBP": "£114.89, £2.13, £85.35, £33.67", "actualGBP": 236.0499324, "actualCalcINR": "₹14450, ₹268, ₹10735, ₹4235", "actualINR": 29688.0, "remainingGBP": 0, "remainingINR": 0.0, "varianceGBP": -216.050648, "varianceINR": -27172.69, "billCount": 4.0, "billRefs": "Bill 1: OD 165918 \nBill 2: invoice 3710013 \nBill 3: invoice 3724228 \nBill 4: invoice 3754717 ", "billLinks": null, "verification": "Verified"}, {"serial": 14.0, "itemNo": 14.0, "description": "Relay Modules", "quantity": 2.0, "unitGBP": 20.0, "unitINR": 2515.3061224489793, "budgetGBP": 40.0, "budgetINR": 5030.61, "actualCalcGBP": "£0.00", "actualGBP": 0, "actualCalcINR": "₹0", "actualINR": 0.0, "remainingGBP": 39.99848931, "remainingINR": 5030.61, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 0.0, "billRefs": 0.0, "billLinks": null, "verification": "Verified"}, {"serial": 15.0, "itemNo": 15.0, "description": "Communication Module (WiFi/GSM)", "quantity": 1.0, "unitGBP": 60.0, "unitINR": 7545.918367346939, "budgetGBP": 60.0, "budgetINR": 7545.92, "actualCalcGBP": "£15.90, £44.74, £9.55, £1.43", "actualGBP": 71.62280353, "actualCalcINR": "₹2000, ₹5627, ₹1201, ₹180", "actualINR": 9008.0, "remainingGBP": 0, "remainingINR": 0.0, "varianceGBP": -11.62502982, "varianceINR": -1462.08, "billCount": 4.0, "billRefs": "\t\nBILL 1 Lora Module\nBill 2: OD 689924 \nBill 3: OD 318732 \nBill 4: Invoice-1026461 ", "billLinks": null, "verification": "Verified"}, {"serial": 16.0, "itemNo": 16.0, "description": "Power Modules & Circuit Components", "quantity": 1.0, "unitGBP": 100.0, "unitINR": 12576.530612244898, "budgetGBP": 100.0, "budgetINR": 12576.53, "actualCalcGBP": "£13.10, £4.66, £19.74, £11.20, £19.01, £4.37, £15.11, £19.67, £11.74, £13.93", "actualGBP": 132.5355808, "actualCalcINR": "₹1647, ₹586, ₹2483, ₹1409, ₹2391, ₹550, ₹1900, ₹2474, ₹1477, ₹1752", "actualINR": 16669.0, "remainingGBP": 0, "remainingINR": 0.0, "varianceGBP": -32.5393178, "varianceINR": -4092.47, "billCount": 10.0, "billRefs": "Bill 1: 2. 3 Consolidated Cash Bills- #37697 (27-10, ), #41465 (05-10, C-Type Cable), #41453 (05-10, Batteries-Boards-Components) (1647).pdf\nBill 2: OD 776356 \nBill 3: OD 806748\nBill 4: OD 312357 \nBill 5: OD 424322 \nBill 6: OD 651508 \nBill 7: OD 913113 \nBill 8: IN27-025152 \nBill 9: #383612 \nBill 10: invoice 3729719 \n", "billLinks": null, "verification": "Verified"}, {"serial": 17.0, "itemNo": 17.0, "description": "System Integration & Control Unit Components", "quantity": 1.0, "unitGBP": 425.0, "unitINR": 53450.255102040814, "budgetGBP": 425.0, "budgetINR": 53450.26, "actualCalcGBP": "£4.29, £42.38, £23.27, £64.97, £3.68, £3.68, £63.97, £44.80, £6.36", "actualGBP": 257.4063767, "actualCalcINR": "₹540, ₹5330, ₹2927, ₹8171, ₹463, ₹463, ₹8046, ₹5634, ₹800", "actualINR": 32374.0, "remainingGBP": 167.5778007, "remainingINR": 21076.26, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 9.0, "billRefs": "Bill 1: 1. V8 Cable (4 pcs, ), Project Board (2 pcs, ) (540).pdf \nBill 2: 1. CAD Design & 3D Print - Well Water Sampling Baseline Device (5330).pdf\nBill 3: OD 554730 \nBill 4: invoice 373603 \nBill 5: #387094 \nBill 6: #388388 \nBill 7: #390253                                                                           Bill 8: OD 277120                                             \nBill 9: #137954 ", "billLinks": null, "verification": "Verified"}, {"serial": 18.0, "itemNo": 18.0, "description": "Camera Module", "quantity": 1.0, "unitGBP": 80.0, "unitINR": 10061.224489795917, "budgetGBP": 80.0, "budgetINR": 10061.22, "actualCalcGBP": "£0.00", "actualGBP": 0, "actualCalcINR": "₹0", "actualINR": 0.0, "remainingGBP": 79.99697861, "remainingINR": 10061.22, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 0.0, "billRefs": 0.0, "billLinks": null, "verification": "Verified"}, {"serial": 19.0, "itemNo": 19.0, "description": "Raspberry Pi Zero 2 W + Accessories", "quantity": 1.0, "unitGBP": 60.0, "unitINR": 7545.918367346939, "budgetGBP": 60.0, "budgetINR": 7545.92, "actualCalcGBP": "£2.41, £21.69, £112.48", "actualGBP": 136.5746998, "actualCalcINR": "₹303, ₹2728, ₹14146", "actualINR": 17177.0, "remainingGBP": 0, "remainingINR": 0.0, "varianceGBP": -76.57692614, "varianceINR": -9631.08, "billCount": 3.0, "billRefs": "Bill 1: OD 499521 \nBill 2: invoice 3778214 \nBill 3: invoice 3781435 ", "billLinks": null, "verification": "Verified"}, {"serial": 20.0, "itemNo": 20.0, "description": "Storage & Processing Setup", "quantity": 1.0, "unitGBP": 150.0, "unitINR": 18864.795918367345, "budgetGBP": 150.0, "budgetINR": 18864.8, "actualCalcGBP": "£20.68, £2.07", "actualGBP": 22.7478731, "actualCalcINR": "₹2601, ₹260", "actualINR": 2861.0, "remainingGBP": 127.2465612, "remainingINR": 16003.8, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 2.0, "billRefs": "\nBill 1: OD 760348 \nBill 2: OD 717100 ", "billLinks": null, "verification": "Verified"}, {"serial": 21.0, "itemNo": 21.0, "description": "AI-Based Pest Detection & Decision Support Integration", "quantity": 1.0, "unitGBP": 160.0, "unitINR": 20122.448979591834, "budgetGBP": 160.0, "budgetINR": 20122.45, "actualCalcGBP": "£0.00", "actualGBP": 0, "actualCalcINR": "₹0", "actualINR": 0.0, "remainingGBP": 159.9940367, "remainingINR": 20122.45, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 0.0, "billRefs": 0.0, "billLinks": null, "verification": "Verified"}, {"serial": 22.0, "itemNo": 22.0, "description": "Dashboard Development & Backend Setup", "quantity": 1.0, "unitGBP": 180.0, "unitINR": 22637.755102040817, "budgetGBP": 180.0, "budgetINR": 22637.76, "actualCalcGBP": "£0.00", "actualGBP": 0, "actualCalcINR": "₹0", "actualINR": 0.0, "remainingGBP": 179.9933211, "remainingINR": 22637.76, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 0.0, "billRefs": 0.0, "billLinks": null, "verification": "Verified"}, {"serial": 23.0, "itemNo": 23.0, "description": "Hosting & Server Costs", "quantity": 1.0, "unitGBP": 100.0, "unitINR": 12576.530612244898, "budgetGBP": 100.0, "budgetINR": 12576.53, "actualCalcGBP": "£16.88, £6.56, £2.81", "actualGBP": 26.24632265, "actualCalcINR": "₹2123, ₹825, ₹353", "actualINR": 3301.0, "remainingGBP": 73.74994037, "remainingINR": 9275.53, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 3.0, "billRefs": "Bill 1: H 45728366\nBill 2: H 52360748 \nBill 3: H 54029410 ", "billLinks": null, "verification": "Verified"}, {"serial": 24.0, "itemNo": 24.0, "description": "Land Rental (4 Months)", "quantity": 1.0, "unitGBP": 140.0, "unitINR": 17607.142857142855, "budgetGBP": 140.0, "budgetINR": 17607.14, "actualCalcGBP": "£143.12", "actualGBP": 143.1183907, "actualCalcINR": "₹18000", "actualINR": 18000.0, "remainingGBP": 0, "remainingINR": 0.0, "varianceGBP": -3.123638388, "varianceINR": -392.86, "billCount": 1.0, "billRefs": "BILL 1: 4 Months Landowner Consent & Rental Agreement (Aug-Nov 2026) - Krishnankoil", "billLinks": null, "verification": "Verified"}, {"serial": 25.0, "itemNo": 25.0, "description": "Transportation & Logistics", "quantity": 1.0, "unitGBP": 140.0, "unitINR": 17607.142857142855, "budgetGBP": 140.0, "budgetINR": 17607.14, "actualCalcGBP": "£7.63, £16.67", "actualGBP": 24.30627336, "actualCalcINR": "₹960, ₹2097", "actualINR": 3057.0, "remainingGBP": 115.688479, "remainingINR": 14550.14, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 2.0, "billRefs": "Bill 1: OD 777100 \nBill 2: OD 868100", "billLinks": null, "verification": "Verified"}, {"serial": 26.0, "itemNo": 26.0, "description": "Installation & Field Setup", "quantity": 1.0, "unitGBP": 140.0, "unitINR": 17607.142857142855, "budgetGBP": 140.0, "budgetINR": 17607.14, "actualCalcGBP": "£23.85, £23.85, £2.17, £4.88, £39.95, £6.61", "actualGBP": 101.3119186, "actualCalcINR": "₹3000, ₹3000, ₹273, ₹614, ₹5024, ₹831", "actualINR": 12742.0, "remainingGBP": 38.68283374, "remainingINR": 4865.14, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 6.0, "billRefs": "Bill 1: 1. Technical Support - Plumber Field Visit & Planning (Initial Baseline Data Collection) (3000).pdf \nBill 2: 1. Technical Support - Electrician Field Visit & Planning (Initial Baseline Data Collection) (3000).pdf \nBill 3: OD 205149 \nBill 4: OD 435508 \nBill 5: OD 150100 \nBill 6: invoice 376904 ", "billLinks": null, "verification": "Verified"}, {"serial": 27.0, "itemNo": 27.0, "description": "Connectors, Fabrication & Misc Components", "quantity": 1.0, "unitGBP": 120.0, "unitINR": 15091.836734693878, "budgetGBP": 120.0, "budgetINR": 15091.82, "actualCalcGBP": "£2.44, £3.00, £6.20, £2.58", "actualGBP": 14.22437783, "actualCalcINR": "₹307, ₹377, ₹780, ₹325", "actualINR": 1789.0, "remainingGBP": 105.7710106, "remainingINR": 13302.82, "varianceGBP": 0, "varianceINR": 0.0, "billCount": 4.0, "billRefs": "Bill 1: 1. Stationery items - Bill 1 (307).pdf\nBill 2: 2. Stationery items - Bill 2 (377).pdf \nBill 3: Bill 16890 \nBill 4: 1. Plastic Storage Containers (325).pdf ", "billLinks": null, "verification": "Verified"}], "bills": [{"name": "1. Land Access Fee Payment(18000).pdf", "serial": 1, "reference": "", "category": "Land _ Suppliers (₹2,72,124.00)", "folders": ["Land _ Others (₹18,000.00)"], "amount": 18000.0, "file": "Land _ Suppliers (₹2,72,124.00)/Land _ Others (₹18,000.00)/1. Land Access Fee Payment(18000).pdf", "sourceName": "1. Land Access Fee Payment(18000).pdf", "primaryId": 24, "relatedIds": [], "mappingSourceName": "1. 4 Months Landowner Consent & Rental Agreement (Aug-Nov 2026) - Krishnankoil (18000).pdf"}, {"name": "1. Jeyam Traders Baseline Survey(3000).pdf", "serial": 1, "reference": "", "category": "Land _ Suppliers (₹2,72,124.00)", "folders": ["Suppliers_Bills (₹2,54,124.00)", "Jayam_Traders_Irrigation_Supplier (₹1,43,214.00)"], "amount": 3000.0, "file": "Land _ Suppliers (₹2,72,124.00)/Suppliers_Bills (₹2,54,124.00)/Jayam_Traders_Irrigation_Supplier (₹1,43,214.00)/1. Jeyam Traders Baseline Survey(3000).pdf", "sourceName": "1. Jeyam Traders Baseline Survey(3000).pdf", "primaryId": 26, "relatedIds": [6], "mappingSourceName": "1. Technical Support - Plumber Field Visit & Planning (Initial Baseline Data Collection) (3000).pdf"}, {"name": "2. Jeyam Traders Land Pre-Preparation(2000).pdf", "serial": 2, "reference": "", "category": "Land _ Suppliers (₹2,72,124.00)", "folders": ["Suppliers_Bills (₹2,54,124.00)", "Jayam_Traders_Irrigation_Supplier (₹1,43,214.00)"], "amount": 2000.0, "file": "Land _ Suppliers (₹2,72,124.00)/Suppliers_Bills (₹2,54,124.00)/Jayam_Traders_Irrigation_Supplier (₹1,43,214.00)/2. Jeyam Traders Land Pre-Preparation(2000).pdf", "sourceName": "2. Jeyam Traders Land Pre-Preparation(2000).pdf", "primaryId": 6, "relatedIds": [6, 9], "mappingSourceName": "2. Technical Support - Plumber Installation & Setup of Main Filtration System (2000).pdf"}, {"name": "3. Jayam Traders Smart Valve Components(67260).pdf", "serial": 3, "reference": "", "category": "Land _ Suppliers (₹2,72,124.00)", "folders": ["Suppliers_Bills (₹2,54,124.00)", "Jayam_Traders_Irrigation_Supplier (₹1,43,214.00)"], "amount": 67260.0, "file": "Land _ Suppliers (₹2,72,124.00)/Suppliers_Bills (₹2,54,124.00)/Jayam_Traders_Irrigation_Supplier (₹1,43,214.00)/3. Jayam Traders Smart Valve Components(67260).pdf", "sourceName": "3. Jayam Traders Smart Valve Components(67260).pdf", "primaryId": 7, "relatedIds": [4, 5], "mappingSourceName": "3. 2-inch VDC Latch Baccara Solenoid Valve (8), 12V DC Pressure Motor (2), 50L Drum (2),... (67260).pdf"}, {"name": "4. Jeyam Traders Main Filtration System(2000).pdf", "serial": 4, "reference": "", "category": "Land _ Suppliers (₹2,72,124.00)", "folders": ["Suppliers_Bills (₹2,54,124.00)", "Jayam_Traders_Irrigation_Supplier (₹1,43,214.00)"], "amount": 2000.0, "file": "Land _ Suppliers (₹2,72,124.00)/Suppliers_Bills (₹2,54,124.00)/Jayam_Traders_Irrigation_Supplier (₹1,43,214.00)/4. Jeyam Traders Main Filtration System(2000).pdf", "sourceName": "4. Jeyam Traders Main Filtration System(2000).pdf", "primaryId": 6, "relatedIds": [6, 9], "mappingSourceName": "4. Technical Support - Plumber Installation & Setup of Main Filtration System (2000).pdf"}, {"name": "5. Jayam Traders Irrigation Components(58966).pdf", "serial": 5, "reference": "", "category": "Land _ Suppliers (₹2,72,124.00)", "folders": ["Suppliers_Bills (₹2,54,124.00)", "Jayam_Traders_Irrigation_Supplier (₹1,43,214.00)"], "amount": 58966.0, "file": "Land _ Suppliers (₹2,72,124.00)/Suppliers_Bills (₹2,54,124.00)/Jayam_Traders_Irrigation_Supplier (₹1,43,214.00)/5. Jayam Traders Irrigation Components(58966).pdf", "sourceName": "5. Jayam Traders Irrigation Components(58966).pdf", "primaryId": 6, "relatedIds": [7, 8, 9, 25], "mappingSourceName": "5. Drip Network PVC Pipes, 16mm Lateral (720m), Venturi, Screen Filters, Bypass & Pressure... (58966).pdf"}, {"name": "6. Jeyam Traders Main Smart Valves(2000).pdf", "serial": 6, "reference": "", "category": "Land _ Suppliers (₹2,72,124.00)", "folders": ["Suppliers_Bills (₹2,54,124.00)", "Jayam_Traders_Irrigation_Supplier (₹1,43,214.00)"], "amount": 2000.0, "file": "Land _ Suppliers (₹2,72,124.00)/Suppliers_Bills (₹2,54,124.00)/Jayam_Traders_Irrigation_Supplier (₹1,43,214.00)/6. Jeyam Traders Main Smart Valves(2000).pdf", "sourceName": "6. Jeyam Traders Main Smart Valves(2000).pdf", "primaryId": 6, "relatedIds": [6, 7], "mappingSourceName": "6. Technical Support - Plumber Installation & Setup for Main Smart Valves (8) (2000).pdf"}, {"name": "7. Jayam Traders Fertigation Components(7988).pdf", "serial": 7, "reference": "", "category": "Land _ Suppliers (₹2,72,124.00)", "folders": ["Suppliers_Bills (₹2,54,124.00)", "Jayam_Traders_Irrigation_Supplier (₹1,43,214.00)"], "amount": 7988.0, "file": "Land _ Suppliers (₹2,72,124.00)/Suppliers_Bills (₹2,54,124.00)/Jayam_Traders_Irrigation_Supplier (₹1,43,214.00)/7. Jayam Traders Fertigation Components(7988).pdf", "sourceName": "7. Jayam Traders Fertigation Components(7988).pdf", "primaryId": 6, "relatedIds": [6, 25], "mappingSourceName": "7. 63mm Tees-Elbows, Saddles, Air Release Valves, Solvent, Pressure Hose, FTA, Tufflan + Labour... (7988).pdf"}, {"name": "1. PowerSoft Solar Systems Baseline Survey(3000).pdf", "serial": 1, "reference": "", "category": "Land _ Suppliers (₹2,72,124.00)", "folders": ["Suppliers_Bills (₹2,54,124.00)", "PowerSoft_Solar_Systems_Supplier (₹1,10,910.00)"], "amount": 3000.0, "file": "Land _ Suppliers (₹2,72,124.00)/Suppliers_Bills (₹2,54,124.00)/PowerSoft_Solar_Systems_Supplier (₹1,10,910.00)/1. PowerSoft Solar Systems Baseline Survey(3000).pdf", "sourceName": "1. PowerSoft Solar Systems Baseline Survey(3000).pdf", "primaryId": 26, "relatedIds": [], "mappingSourceName": "1. Technical Support - Electrician Field Visit & Planning (Initial Baseline Data Collection) (3000).pdf"}, {"name": "2. PowerSoft Solar Systems Main Components(63910).pdf", "serial": 2, "reference": "", "category": "Land _ Suppliers (₹2,72,124.00)", "folders": ["Suppliers_Bills (₹2,54,124.00)", "PowerSoft_Solar_Systems_Supplier (₹1,10,910.00)"], "amount": 63910.0, "file": "Land _ Suppliers (₹2,72,124.00)/Suppliers_Bills (₹2,54,124.00)/PowerSoft_Solar_Systems_Supplier (₹1,10,910.00)/2. PowerSoft Solar Systems Main Components(63910).pdf", "sourceName": "2. PowerSoft Solar Systems Main Components(63910).pdf", "primaryId": 1, "relatedIds": [2, 3, 4, 5, 16, 25], "mappingSourceName": "2. Solar PV Modules 550Wp (2), DC Water Pump 700W (1), Tubular Battery 100AH (1), DC Cable (2),... (63910).pdf"}, {"name": "3. PowerSoft Solar Systems Main Supply(1000).pdf", "serial": 3, "reference": "", "category": "Land _ Suppliers (₹2,72,124.00)", "folders": ["Suppliers_Bills (₹2,54,124.00)", "PowerSoft_Solar_Systems_Supplier (₹1,10,910.00)"], "amount": 1000.0, "file": "Land _ Suppliers (₹2,72,124.00)/Suppliers_Bills (₹2,54,124.00)/PowerSoft_Solar_Systems_Supplier (₹1,10,910.00)/3. PowerSoft Solar Systems Main Supply(1000).pdf", "sourceName": "3. PowerSoft Solar Systems Main Supply(1000).pdf", "primaryId": 1, "relatedIds": [1, 3], "mappingSourceName": "3. Technical Support - Electrician Installation & Fittings of Main Solar Power Systems (1000).pdf"}, {"name": "4. PowerSoft Solar Systems Node Components(42000).pdf", "serial": 4, "reference": "", "category": "Land _ Suppliers (₹2,72,124.00)", "folders": ["Suppliers_Bills (₹2,54,124.00)", "PowerSoft_Solar_Systems_Supplier (₹1,10,910.00)"], "amount": 42000.0, "file": "Land _ Suppliers (₹2,72,124.00)/Suppliers_Bills (₹2,54,124.00)/PowerSoft_Solar_Systems_Supplier (₹1,10,910.00)/4. PowerSoft Solar Systems Node Components(42000).pdf", "sourceName": "4. PowerSoft Solar Systems Node Components(42000).pdf", "primaryId": 1, "relatedIds": [2, 3, 4, 25], "mappingSourceName": "4. 12V-7Ah Solar Power Generator Kits (50W Solar Panel, Mounting, 10A Controller, 7Ah SMF... (42000).pdf"}, {"name": "5. PowerSoft Solar Systems Node Supply(1000).pdf", "serial": 5, "reference": "", "category": "Land _ Suppliers (₹2,72,124.00)", "folders": ["Suppliers_Bills (₹2,54,124.00)", "PowerSoft_Solar_Systems_Supplier (₹1,10,910.00)"], "amount": 1000.0, "file": "Land _ Suppliers (₹2,72,124.00)/Suppliers_Bills (₹2,54,124.00)/PowerSoft_Solar_Systems_Supplier (₹1,10,910.00)/5. PowerSoft Solar Systems Node Supply(1000).pdf", "sourceName": "5. PowerSoft Solar Systems Node Supply(1000).pdf", "primaryId": 1, "relatedIds": [1, 3], "mappingSourceName": "5. Technical Support - Electrician Installation & Fittings of Main Solar Power Systems (1000).pdf"}, {"name": "1. Stationary 1(307) OG Bills.pdf", "serial": 1, "reference": "", "category": "Local_Vendors _ Services (₹15,746.00)", "folders": ["Andavar_Stores (₹684.00)"], "amount": 307.0, "file": "Local_Vendors _ Services (₹15,746.00)/Andavar_Stores (₹684.00)/1. Stationary 1(307) OG Bills.pdf", "sourceName": "1. Stationary 1(307) OG Bills.pdf", "primaryId": 27, "relatedIds": [], "mappingSourceName": "1. Stationery items - Bill 1 (307).pdf"}, {"name": "2. Stationary 2(377) OG Bills.pdf", "serial": 2, "reference": "", "category": "Local_Vendors _ Services (₹15,746.00)", "folders": ["Andavar_Stores (₹684.00)"], "amount": 377.0, "file": "Local_Vendors _ Services (₹15,746.00)/Andavar_Stores (₹684.00)/2. Stationary 2(377) OG Bills.pdf", "sourceName": "2. Stationary 2(377) OG Bills.pdf", "primaryId": 27, "relatedIds": [], "mappingSourceName": "2. Stationery items - Bill 2 (377).pdf"}, {"name": "1. Lora Module(2000).pdf", "serial": 1, "reference": "", "category": "Local_Vendors _ Services (₹15,746.00)", "folders": ["Dinesh_Electronics (₹2,000.00)"], "amount": 2000.0, "file": "Local_Vendors _ Services (₹15,746.00)/Dinesh_Electronics (₹2,000.00)/1. Lora Module(2000).pdf", "sourceName": "1. Lora Module(2000).pdf", "primaryId": 15, "relatedIds": [], "mappingSourceName": "1. Lora Module (2000).pdf"}, {"name": "1. Friends Mobile Power Bank(900) Gpay Screenshot.pdf", "serial": 1, "reference": "", "category": "Local_Vendors _ Services (₹15,746.00)", "folders": ["Friends_Mobiles (₹900.00)"], "amount": 900.0, "file": "Local_Vendors _ Services (₹15,746.00)/Friends_Mobiles (₹900.00)/1. Friends Mobile Power Bank(900) Gpay Screenshot.pdf", "sourceName": "1. Friends Mobile Power Bank(900) Gpay Screenshot.pdf", "primaryId": 2, "relatedIds": [], "mappingSourceName": "1. Friends Mobile Power Bank (900).pdf"}, {"name": "1. Soil Test Report(30).pdf", "serial": 1, "reference": "", "category": "Local_Vendors _ Services (₹15,746.00)", "folders": ["Govt_Soil_Test_Lab (₹30.00)"], "amount": 30.0, "file": "Local_Vendors _ Services (₹15,746.00)/Govt_Soil_Test_Lab (₹30.00)/1. Soil Test Report(30).pdf", "sourceName": "1. Soil Test Report(30).pdf", "primaryId": 12, "relatedIds": [12], "mappingSourceName": "1. Soil & Water Sample Analysis Application - Processing Fee (Lab No. E-694) (30).pdf"}, {"name": "1. Voucher pad (780).pdf", "serial": 1, "reference": "", "category": "Local_Vendors _ Services (₹15,746.00)", "folders": ["Lovely_Flex_Printers (₹780.00)"], "amount": 780.0, "file": "Local_Vendors _ Services (₹15,746.00)/Lovely_Flex_Printers (₹780.00)/1. Voucher pad (780).pdf", "sourceName": "1. Voucher pad (780).pdf", "primaryId": 27, "relatedIds": [], "mappingSourceName": "1. A5 Voucher Book (1+1) x 2 (780).pdf"}, {"name": "1. Maya Traders Pipes Fittings(155).pdf", "serial": 1, "reference": "", "category": "Local_Vendors _ Services (₹15,746.00)", "folders": ["Maya_Traders (₹155.00)"], "amount": 155.0, "file": "Local_Vendors _ Services (₹15,746.00)/Maya_Traders (₹155.00)/1. Maya Traders Pipes Fittings(155).pdf", "sourceName": "1. Maya Traders Pipes Fittings(155).pdf", "primaryId": 6, "relatedIds": [], "mappingSourceName": "1. 1.5-inch FTA PVC (40), 2-inch PVC (35), Thread (5), Shellac (20), 2x1.5 Reducer (55) (155).pdf"}, {"name": "1. Periyasami Electronics 3(540).pdf", "serial": 1, "reference": "", "category": "Local_Vendors _ Services (₹15,746.00)", "folders": ["Periyasami_Electronics (₹2,543.00)"], "amount": 540.0, "file": "Local_Vendors _ Services (₹15,746.00)/Periyasami_Electronics (₹2,543.00)/1. Periyasami Electronics 3(540).pdf", "sourceName": "1. Periyasami Electronics 3(540).pdf", "primaryId": 17, "relatedIds": [], "mappingSourceName": "1. V8 Cable (4 pcs, ), Project Board (2 pcs, ) (540).pdf"}, {"name": "2. Periyasaami Electronics 2(1647).pdf", "serial": 2, "reference": "", "category": "Local_Vendors _ Services (₹15,746.00)", "folders": ["Periyasami_Electronics (₹2,543.00)"], "amount": 1647.0, "file": "Local_Vendors _ Services (₹15,746.00)/Periyasami_Electronics (₹2,543.00)/2. Periyasaami Electronics 2(1647).pdf", "sourceName": "2. Periyasaami Electronics 2(1647).pdf", "primaryId": 16, "relatedIds": [], "mappingSourceName": "2. 3 Consolidated Cash Bills- #37697 (27-10, ), #41465 (05-10, C-Type Cable), #41453 (05-10, Batteries-Boards-Components) (1647).pdf"}, {"name": "3. Periyasaami Electronics 1(356).pdf", "serial": 3, "reference": "", "category": "Local_Vendors _ Services (₹15,746.00)", "folders": ["Periyasami_Electronics (₹2,543.00)"], "amount": 356.0, "file": "Local_Vendors _ Services (₹15,746.00)/Periyasami_Electronics (₹2,543.00)/3. Periyasaami Electronics 1(356).pdf", "sourceName": "3. Periyasaami Electronics 1(356).pdf", "primaryId": 2, "relatedIds": [2], "mappingSourceName": "3. 3.7V Battery (2), Jumper Wire (20), Buzzer (1), Project Board (1), Switch (3), LED (2), Resistor (2) (356).pdf"}, {"name": "1. Plastic Containers(325) Unclear OG.pdf", "serial": 1, "reference": "", "category": "Local_Vendors _ Services (₹15,746.00)", "folders": ["SK_Metals (₹325.00)"], "amount": 325.0, "file": "Local_Vendors _ Services (₹15,746.00)/SK_Metals (₹325.00)/1. Plastic Containers(325) Unclear OG.pdf", "sourceName": "1. Plastic Containers(325) Unclear OG.pdf", "primaryId": 27, "relatedIds": [], "mappingSourceName": "1. Plastic Storage Containers (325).pdf"}, {"name": "1. Power Bank(2999).pdf", "serial": 1, "reference": "", "category": "Local_Vendors _ Services (₹15,746.00)", "folders": ["Suvi_Mobiles (₹2,999.00)"], "amount": 2999.0, "file": "Local_Vendors _ Services (₹15,746.00)/Suvi_Mobiles (₹2,999.00)/1. Power Bank(2999).pdf", "sourceName": "1. Power Bank(2999).pdf", "primaryId": 2, "relatedIds": [], "mappingSourceName": "1. Power Bank Model No. UiPB 3726 (2999).pdf"}, {"name": "1. NATESH M CAD Design 3D Printing(5330).pdf", "serial": 1, "reference": "", "category": "Local_Vendors _ Services (₹15,746.00)", "folders": ["The_Beyond_Layers (₹5,330.00)"], "amount": 5330.0, "file": "Local_Vendors _ Services (₹15,746.00)/The_Beyond_Layers (₹5,330.00)/1. NATESH M CAD Design 3D Printing(5330).pdf", "sourceName": "1. NATESH M CAD Design 3D Printing(5330).pdf", "primaryId": 17, "relatedIds": [], "mappingSourceName": "1. CAD Design & 3D Print - Well Water Sampling Baseline Device (5330).pdf"}, {"name": "1. Agroguard AG14438 (599).pdf", "serial": 1, "reference": "AG14438", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Agro_Guard (₹599.00)"], "amount": 599.0, "file": "Online_Invoices (₹2,04,102.00)/Agro_Guard (₹599.00)/1. Agroguard AG14438 (599).pdf", "sourceName": "1. Agroguard AG14438 (599).pdf", "primaryId": 10, "relatedIds": [], "mappingSourceName": "1. AgroGuard Wild Boar Repellent - Natural Protection for Farm (AG14438) (599).pdf"}, {"name": "1. OD 165918(14450).pdf", "serial": 1, "reference": "OD 165918", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 14450.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/1. OD 165918(14450).pdf", "sourceName": "1. OD 165918(14450).pdf", "primaryId": 13, "relatedIds": [25], "mappingSourceName": "1. Weather Meter Kit B084DBXMPX + Amazon Marketplace Fees (OD 165918) (14450).pdf"}, {"name": "2. OD 745932(4917).pdf", "serial": 2, "reference": "OD 745932", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 4917.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/2. OD 745932(4917).pdf", "sourceName": "2. OD 745932(4917).pdf", "primaryId": 11, "relatedIds": [], "mappingSourceName": "2. Espressif ESP32-S3-DevKitC-1-N32R16V Dev Board (OD 745932) (4917).pdf"}, {"name": "3. OD 554730(2927).pdf", "serial": 3, "reference": "OD 554730", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 2927.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/3. OD 554730(2927).pdf", "sourceName": "3. OD 554730(2927).pdf", "primaryId": 17, "relatedIds": [], "mappingSourceName": "3. Hosyond 25kg High Torque RC Servo Motor (OD 554730) (2927).pdf"}, {"name": "4. OD 113913(2401).pdf", "serial": 4, "reference": "OD 113913", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 2401.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/4. OD 113913(2401).pdf", "sourceName": "4. OD 113913(2401).pdf", "primaryId": 7, "relatedIds": [], "mappingSourceName": "4. ALTON ALD925 Brass 2-Inch Heavy Ball Valve (OD 113913) (2401).pdf"}, {"name": "5. OD 277106(2934).pdf", "serial": 5, "reference": "OD 277106", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 2934.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/5. OD 277106(2934).pdf", "sourceName": "5. OD 277106(2934).pdf", "primaryId": 6, "relatedIds": [], "mappingSourceName": "5. UPVC Male Adaptor Brass Threaded MABT 2-inch x 2 (OD 277106) (2934).pdf"}, {"name": "6. OD 776356(586).pdf", "serial": 6, "reference": "OD 776356", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 586.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/6. OD 776356(586).pdf", "sourceName": "6. OD 776356(586).pdf", "primaryId": 16, "relatedIds": [], "mappingSourceName": "6. Electronic Spices 5V RS-485 Converter Module x 3 (OD 776356) (586).pdf"}, {"name": "7. OD 205149(273).pdf", "serial": 7, "reference": "OD 205149", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 273.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/7. OD 205149(273).pdf", "sourceName": "7. OD 205149(273).pdf", "primaryId": 26, "relatedIds": [], "mappingSourceName": "7. Universal Socket Wrench Adapter w- Power Drill Adapter (OD 205149) (273).pdf"}, {"name": "8. OD 000322(5130).pdf", "serial": 8, "reference": "OD 000322", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 5130.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/8. OD 000322(5130).pdf", "sourceName": "8. OD 000322(5130).pdf", "primaryId": 10, "relatedIds": [], "mappingSourceName": "8. The Good Garden Co. Cold Pressed Neem Oil 5L x 2 (OD 000322) (5130).pdf"}, {"name": "9. OD 586720(429).pdf", "serial": 9, "reference": "OD 586720", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 429.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/9. OD 586720(429).pdf", "sourceName": "9. OD 586720(429).pdf", "primaryId": 10, "relatedIds": [], "mappingSourceName": "9. Chipku Glass Trap & Fruit Fly Lure Pack of 5 Traps (OD 586720) (429).pdf"}, {"name": "10. OD 806748(2483).pdf", "serial": 10, "reference": "OD 806748", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 2483.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/10. OD 806748(2483).pdf", "sourceName": "10. OD 806748(2483).pdf", "primaryId": 16, "relatedIds": [16], "mappingSourceName": "10. ApTechDeals Breadboard 840pt + Jumper Wires (4) & HIKVISION 8GB microSDHC (4) (OD 806748) (2483).pdf"}, {"name": "11. OD 951526(6599).pdf", "serial": 11, "reference": "OD 951526", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 6599.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/11. OD 951526(6599).pdf", "sourceName": "11. OD 951526(6599).pdf", "primaryId": 11, "relatedIds": [11], "mappingSourceName": "11. OceanLabz ESP32-S3 WROOM N16R8 Dev Board w- OV3660 Camera x 4 (OD 951526) (6599).pdf"}, {"name": "12. OD 435508(614).pdf", "serial": 12, "reference": "OD 435508", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 614.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/12. OD 435508(614).pdf", "sourceName": "12. OD 435508(614).pdf", "primaryId": 26, "relatedIds": [], "mappingSourceName": "12. Lifelong 62 in 1 Magnetic Precision Screwdriver Set (OD 435508) (614).pdf"}, {"name": "13. OD 689924(5627).pdf", "serial": 13, "reference": "OD 689924", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 5627.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/13. OD 689924(5627).pdf", "sourceName": "13. OD 689924(5627).pdf", "primaryId": 15, "relatedIds": [], "mappingSourceName": "13. RJ-25 (6P6C) - RJ-12 (6P4C) Breakout Board to Screw Terminals x 3 (OD 689924) (5627).pdf"}, {"name": "14. OD 318732(1201).pdf", "serial": 14, "reference": "OD 318732", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 1201.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/14. OD 318732(1201).pdf", "sourceName": "14. OD 318732(1201).pdf", "primaryId": 15, "relatedIds": [], "mappingSourceName": "14. xcluma TTL to RS485 Power Supply Converter Board 3.3V-5V x 4 (OD 318732) (1201).pdf"}, {"name": "15. OD 760348(2601).pdf", "serial": 15, "reference": "OD 760348", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 2601.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/15. OD 760348(2601).pdf", "sourceName": "15. OD 760348(2601).pdf", "primaryId": 20, "relatedIds": [], "mappingSourceName": "15. Consistent 128GB NVMe PCIe M.2 SSD 2280 (OD 760348) (2601).pdf"}, {"name": "16. OD 312357(1409).pdf", "serial": 16, "reference": "OD 312357", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 1409.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/16. OD 312357(1409).pdf", "sourceName": "16. OD 312357(1409).pdf", "primaryId": 16, "relatedIds": [], "mappingSourceName": "16. 12V-24V to 5V USB-C 5A 25W Buck Module Waterproof Power Adapter (OD 312357) (1409).pdf"}, {"name": "17. OD 424322(2391).pdf", "serial": 17, "reference": "OD 424322", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 2391.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/17. OD 424322(2391).pdf", "sourceName": "17. OD 424322(2391).pdf", "primaryId": 16, "relatedIds": [16], "mappingSourceName": "17. UGREEN M.2 NVMe SSD Enclosure USB-C 10Gbps (OD 424322) (2391).pdf"}, {"name": "18. OD 651508(289).pdf", "serial": 18, "reference": "OD 651508", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 289.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/18. OD 651508(289).pdf", "sourceName": "18. OD 651508(289).pdf", "primaryId": 4, "relatedIds": [16], "mappingSourceName": "18. Csecurity ABS Junction Box 150x150x70mm (OD 651508) (289).pdf"}, {"name": "19. OD 651508(1440).pdf", "serial": 19, "reference": "OD 651508", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 1440.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/19. OD 651508(1440).pdf", "sourceName": "19. OD 651508(1440).pdf", "primaryId": 4, "relatedIds": [16], "mappingSourceName": "19. 39 Pcs Car Fuse Set + Csecurity Junction Box + Hi-Plasst 2.5sqmm Cable (OD 651508) (1440).pdf"}, {"name": "20. OD 651508(550).pdf", "serial": 20, "reference": "OD 651508", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 550.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/20. OD 651508(550).pdf", "sourceName": "20. OD 651508(550).pdf", "primaryId": 16, "relatedIds": [], "mappingSourceName": "20. Current Sensor 30A & Voltage Sensor Detection Module Pack of 2 (OD 651508) (550).pdf"}, {"name": "21. OD 277120 (5634).pdf", "serial": 21, "reference": "OD 277120", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 5634.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/21. OD 277120 (5634).pdf", "sourceName": "21. OD 277120 (5634).pdf", "primaryId": 17, "relatedIds": [], "mappingSourceName": "21. RJ11 6P6C Connector Breakout Board Module RA Screw Terminals x 3 (OD 277120) (5634).pdf"}, {"name": "22. OD 650720(3111).pdf", "serial": 22, "reference": "OD 650720", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 3111.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/22. OD 650720(3111).pdf", "sourceName": "22. OD 650720(3111).pdf", "primaryId": 8, "relatedIds": [], "mappingSourceName": "22. Utkarsh Liquid Seaweed Extract 5L x 2 (OD 650720) (3111).pdf"}, {"name": "23. OD 499521(303).pdf", "serial": 23, "reference": "OD 499521", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 303.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/23. OD 499521(303).pdf", "sourceName": "23. OD 499521(303).pdf", "primaryId": 19, "relatedIds": [], "mappingSourceName": "23. Rpi shop Raspberry Pi 4 Model B Acrylic Case w- Fan + Heatsink (OD 499521) (303).pdf"}, {"name": "24. OD 913113(1900).pdf", "serial": 24, "reference": "OD 913113", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 1900.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/24. OD 913113(1900).pdf", "sourceName": "24. OD 913113(1900).pdf", "primaryId": 16, "relatedIds": [], "mappingSourceName": "24. Self Lub DC-DC Buck Converter XY-3606 5A x 5 (OD 913113) (1900).pdf"}, {"name": "25. OD 711509(403).pdf", "serial": 25, "reference": "OD 711509", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Amazon (₹71,090.43)"], "amount": 403.0, "file": "Online_Invoices (₹2,04,102.00)/Amazon (₹71,090.43)/25. OD 711509(403).pdf", "sourceName": "25. OD 711509(403).pdf", "primaryId": 2, "relatedIds": [], "mappingSourceName": "25. ROBOWAY 10Pcs 4S 4A Polymer Li-Ion Charger Type-C Module (OD 711509) (403).pdf"}, {"name": "1. BW4043 (1798).pdf", "serial": 1, "reference": "BW4043", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Battery_Works (₹1,798.00)"], "amount": 1798.0, "file": "Online_Invoices (₹2,04,102.00)/Battery_Works (₹1,798.00)/1. BW4043 (1798).pdf", "sourceName": "1. BW4043 (1798).pdf", "primaryId": 2, "relatedIds": [], "mappingSourceName": "1. Panasonic NCR18650GA 3.6V 3300mAh Li-Ion Battery x 2 (BW4043) (1798).pdf"}, {"name": "1. IN27-025152 (2474).pdf", "serial": 1, "reference": "IN27-025152", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Evelta (₹2,474.00)"], "amount": 2474.0, "file": "Online_Invoices (₹2,04,102.00)/Evelta (₹2,474.00)/1. IN27-025152 (2474).pdf", "sourceName": "1. IN27-025152 (2474).pdf", "primaryId": 16, "relatedIds": [16, 25], "mappingSourceName": "1. OV5640 5MP Fisheye Camera Module (1), 7Semi TPS631000 Buck-Boost (1), Freight (IN27-025152) (2474).pdf"}, {"name": "1. OD 717100(260).pdf", "serial": 1, "reference": "OD 717100", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Flipkart (₹8,341.00)"], "amount": 260.0, "file": "Online_Invoices (₹2,04,102.00)/Flipkart (₹8,341.00)/1. OD 717100(260).pdf", "sourceName": "1. OD 717100(260).pdf", "primaryId": 20, "relatedIds": [], "mappingSourceName": "1. VROBOTIC Mini Micro SD Card Reader Module (OD 717100) (260).pdf"}, {"name": "2. OD 777100(960).pdf", "serial": 2, "reference": "OD 777100", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Flipkart (₹8,341.00)"], "amount": 960.0, "file": "Online_Invoices (₹2,04,102.00)/Flipkart (₹8,341.00)/2. OD 777100(960).pdf", "sourceName": "2. OD 777100(960).pdf", "primaryId": 25, "relatedIds": [25], "mappingSourceName": "2. Soldering Iron Combo (209), Yugam Laser Level (236), Metlok Glue Gun (202), GT Charges (303), Platform Fees (10) (OD 777100) (960).pdf"}, {"name": "3. OD 150100(5024).pdf", "serial": 3, "reference": "OD 150100", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Flipkart (₹8,341.00)"], "amount": 5024.0, "file": "Online_Invoices (₹2,04,102.00)/Flipkart (₹8,341.00)/3. OD 150100(5024).pdf", "sourceName": "3. OD 150100(5024).pdf", "primaryId": 26, "relatedIds": [], "mappingSourceName": "3. Foster Impact Drill (712), Fervik Drill Driver (865), Safety Glasses-Gloves (539), Soldering Iron (214), Wire Stripper (172), Power Plate... (OD 150100) (5024).pdf"}, {"name": "4. OD 868100(2097).pdf", "serial": 4, "reference": "OD 868100", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Flipkart (₹8,341.00)"], "amount": 2097.0, "file": "Online_Invoices (₹2,04,102.00)/Flipkart (₹8,341.00)/4. OD 868100(2097).pdf", "sourceName": "4. OD 868100(2097).pdf", "primaryId": 25, "relatedIds": [25], "mappingSourceName": "4. Claw Hammers (360), Portronics AA Rechargeable Batteries x2 (492), Drill Bit Set (106), Spanner-Wrench Sets (404), GT Charges (725),... (OD 868100) (2097).pdf"}, {"name": "1. FlyRobo Invoice-1026461 (180).pdf", "serial": 1, "reference": "Invoice-1026461", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Fly_Robo (₹180.90)"], "amount": 180.0, "file": "Online_Invoices (₹2,04,102.00)/Fly_Robo (₹180.90)/1. FlyRobo Invoice-1026461 (180).pdf", "sourceName": "1. FlyRobo Invoice-1026461 (180).pdf", "primaryId": 15, "relatedIds": [], "mappingSourceName": "1. 1 x TTL to RS485 Hardware Automatic Converter Module (Invoice-1026461) (180).pdf"}, {"name": "1. INV-031123(5194).pdf", "serial": 1, "reference": "INV-031123", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Probots (₹5,194.00)"], "amount": 5194.0, "file": "Online_Invoices (₹2,04,102.00)/Probots (₹5,194.00)/1. INV-031123(5194).pdf", "sourceName": "1. INV-031123(5194).pdf", "primaryId": 4, "relatedIds": [16], "mappingSourceName": "1. ProtechT WPE26T IP65 Waterproof Plastic Enclosure w- Transparent Lid x 5 (INV-031123) (5194).pdf"}, {"name": "1. #372908 (166).jpg", "serial": 1, "reference": "#372908", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robocraze (₹21,569.00)"], "amount": 166.0, "file": "Online_Invoices (₹2,04,102.00)/Robocraze (₹21,569.00)/1. #372908 (166).jpg", "sourceName": "1. #372908 (166).jpg", "primaryId": 2, "relatedIds": [], "mappingSourceName": "1. 18650 4 Cell Holder x 3 (#372908) (166).jpg"}, {"name": "2. invoice 373603 (8171).pdf", "serial": 2, "reference": "invoice 373603", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robocraze (₹21,569.00)"], "amount": 8171.0, "file": "Online_Invoices (₹2,04,102.00)/Robocraze (₹21,569.00)/2. invoice 373603 (8171).pdf", "sourceName": "2. invoice 373603 (8171).pdf", "primaryId": 17, "relatedIds": [], "mappingSourceName": "2. STMicroelectronics NUCLEO-WL55JC1 Dev Board (invoice 373603) (8171).pdf"}, {"name": "3. invoice 375001 (144).pdf", "serial": 3, "reference": "invoice 375001", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robocraze (₹21,569.00)"], "amount": 144.0, "file": "Online_Invoices (₹2,04,102.00)/Robocraze (₹21,569.00)/3. invoice 375001 (144).pdf", "sourceName": "3. invoice 375001 (144).pdf", "primaryId": 2, "relatedIds": [], "mappingSourceName": "3. TP4056 Battery Charger C-Type Module w- Protection x 5 (invoice 375001) (144).pdf"}, {"name": "4. invoice 375009 (1559).pdf", "serial": 4, "reference": "invoice 375009", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robocraze (₹21,569.00)"], "amount": 1559.0, "file": "Online_Invoices (₹2,04,102.00)/Robocraze (₹21,569.00)/4. invoice 375009 (1559).pdf", "sourceName": "4. invoice 375009 (1559).pdf", "primaryId": 2, "relatedIds": [2, 20], "mappingSourceName": "4. TTP223 Touch Switch (3), 18650 Dual Battery Holder (1), SanDisk 32GB MicroSDHC (1) (invoice 375009) (1559).pdf"}, {"name": "5. invoice 376904 (831).pdf", "serial": 5, "reference": "invoice 376904", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robocraze (₹21,569.00)"], "amount": 831.0, "file": "Online_Invoices (₹2,04,102.00)/Robocraze (₹21,569.00)/5. invoice 376904 (831).pdf", "sourceName": "5. invoice 376904 (831).pdf", "primaryId": 26, "relatedIds": [], "mappingSourceName": "5. Gripx Digital Vernier Caliper + 20cm PCB Ruler (invoice 376904) (831).pdf"}, {"name": "6. #383612 (1477).pdf", "serial": 6, "reference": "#383612", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robocraze (₹21,569.00)"], "amount": 1477.0, "file": "Online_Invoices (₹2,04,102.00)/Robocraze (₹21,569.00)/6. #383612 (1477).pdf", "sourceName": "6. #383612 (1477).pdf", "primaryId": 16, "relatedIds": [], "mappingSourceName": "6. 7Semi TPS631000 DC-DC Buck Boost Converter x 4 (#383612) (1477).pdf"}, {"name": "7. #387094 (463).pdf", "serial": 7, "reference": "#387094", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robocraze (₹21,569.00)"], "amount": 463.0, "file": "Online_Invoices (₹2,04,102.00)/Robocraze (₹21,569.00)/7. #387094 (463).pdf", "sourceName": "7. #387094 (463).pdf", "primaryId": 17, "relatedIds": [], "mappingSourceName": "7. L9110S H Driver Module x 6 (#387094) (463).pdf"}, {"name": "8. #388388 (463).pdf", "serial": 8, "reference": "#388388", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robocraze (₹21,569.00)"], "amount": 463.0, "file": "Online_Invoices (₹2,04,102.00)/Robocraze (₹21,569.00)/8. #388388 (463).pdf", "sourceName": "8. #388388 (463).pdf", "primaryId": 17, "relatedIds": [], "mappingSourceName": "8. L9110S H Driver Module x 6 (#388388) (463).pdf"}, {"name": "9. #390253 (8046).pdf", "serial": 9, "reference": "#390253", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robocraze (₹21,569.00)"], "amount": 8046.0, "file": "Online_Invoices (₹2,04,102.00)/Robocraze (₹21,569.00)/9. #390253 (8046).pdf", "sourceName": "9. #390253 (8046).pdf", "primaryId": 17, "relatedIds": [], "mappingSourceName": "9. STMicroelectronics NUCLEO-WL55JC1 Dev Board (Free Shipping) (#390253) (8046).pdf"}, {"name": "10. #391508 (249).pdf", "serial": 10, "reference": "#391508", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robocraze (₹21,569.00)"], "amount": 249.0, "file": "Online_Invoices (₹2,04,102.00)/Robocraze (₹21,569.00)/10. #391508 (249).pdf", "sourceName": "10. #391508 (249).pdf", "primaryId": 2, "relatedIds": [2], "mappingSourceName": "10. 18650 Dual Battery Holder w- Cover & On-Off Switch x 4 (#391508) (249).pdf"}, {"name": "1. invoice 3666440 (8768).pdf", "serial": 1, "reference": "invoice 3666440", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robu.in (₹92,546.36)"], "amount": 8768.0, "file": "Online_Invoices (₹2,04,102.00)/Robu.in (₹92,546.36)/1. invoice 3666440 (8768).pdf", "sourceName": "1. invoice 3666440 (8768).pdf", "primaryId": 12, "relatedIds": [], "mappingSourceName": "1. JXBS-3001-TR RS485 7-1 Soil Sensor (PH, EC, NPK, Temp, Moisture) (invoice 3666440) (8768).pdf"}, {"name": "2. invoice 3710013(268).pdf", "serial": 2, "reference": "invoice 3710013", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robu.in (₹92,546.36)"], "amount": 268.0, "file": "Online_Invoices (₹2,04,102.00)/Robu.in (₹92,546.36)/2. invoice 3710013(268).pdf", "sourceName": "2. invoice 3710013(268).pdf", "primaryId": 13, "relatedIds": [], "mappingSourceName": "2. Unwelded GY-SHT40 Digital Temperature & Humidity Sensor (invoice 3710013) (268).pdf"}, {"name": "3. invoice 3724228 (10735).pdf", "serial": 3, "reference": "invoice 3724228", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robu.in (₹92,546.36)"], "amount": 10735.0, "file": "Online_Invoices (₹2,04,102.00)/Robu.in (₹92,546.36)/3. invoice 3724228 (10735).pdf", "sourceName": "3. invoice 3724228 (10735).pdf", "primaryId": 13, "relatedIds": [15], "mappingSourceName": "3. Renke RS485 Leaf Wetness, Adafruit VEML7700 Lux, SHT41 Temp-Humidity, Waveshare BMP390 Pressure Sensors (invoice 3724228) (10735).pdf"}, {"name": "4. invoice 3729719 (1752).pdf", "serial": 4, "reference": "invoice 3729719", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robu.in (₹92,546.36)"], "amount": 1752.0, "file": "Online_Invoices (₹2,04,102.00)/Robu.in (₹92,546.36)/4. invoice 3729719 (1752).pdf", "sourceName": "4. invoice 3729719 (1752).pdf", "primaryId": 16, "relatedIds": [], "mappingSourceName": "4. Capacitor Kit, Jumper Wires, LED Kit, Type-C USB Cable, Tactile Switch Caps (invoice 3729719) (1752).pdf"}, {"name": "5. invoice 3737144 (3965).pdf", "serial": 5, "reference": "invoice 3737144", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robu.in (₹92,546.36)"], "amount": 3965.0, "file": "Online_Invoices (₹2,04,102.00)/Robu.in (₹92,546.36)/5. invoice 3737144 (3965).pdf", "sourceName": "5. invoice 3737144 (3965).pdf", "primaryId": 2, "relatedIds": [2, 15, 17], "mappingSourceName": "5. MAX3485, ESD Surge Protection, JST Connectors, Resistors, DMEGC 18650 Batteries (4), Multimeter, Jumper Wires, L298N Drivers (invoice 3737144) (3965).pdf"}, {"name": "6. invoice 3754717 (4235).pdf", "serial": 6, "reference": "invoice 3754717", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robu.in (₹92,546.36)"], "amount": 4235.0, "file": "Online_Invoices (₹2,04,102.00)/Robu.in (₹92,546.36)/6. invoice 3754717 (4235).pdf", "sourceName": "6. invoice 3754717 (4235).pdf", "primaryId": 13, "relatedIds": [], "mappingSourceName": "6. Adafruit Sensirion SHT41, SHT45, SHTC3 Temp & Humidity Sensors (invoice 3754717) (4235).pdf"}, {"name": "7. invoice 3764228 (5928).pdf", "serial": 7, "reference": "invoice 3764228", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robu.in (₹92,546.36)"], "amount": 5928.0, "file": "Online_Invoices (₹2,04,102.00)/Robu.in (₹92,546.36)/7. invoice 3764228 (5928).pdf", "sourceName": "7. invoice 3764228 (5928).pdf", "primaryId": 2, "relatedIds": [2, 17], "mappingSourceName": "7. TP4056 Modules (4), Panasonic 3300mAh Batteries (8), 18650x2 Holders (4), Switch Caps (4), 8x12cm PCB Boards (4) (invoice 3764228) (5928).pdf"}, {"name": "8. invoice 3778214 (2728).pdf", "serial": 8, "reference": "invoice 3778214", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robu.in (₹92,546.36)"], "amount": 2728.0, "file": "Online_Invoices (₹2,04,102.00)/Robu.in (₹92,546.36)/8. invoice 3778214 (2728).pdf", "sourceName": "8. invoice 3778214 (2728).pdf", "primaryId": 19, "relatedIds": [15, 19], "mappingSourceName": "8. Waveshare SX1262 LoRa HAT for Raspberry Pi 868MHz (invoice 3778214) (2728).pdf"}, {"name": "9. invoice 3779022 ( 7143).pdf", "serial": 9, "reference": "invoice 3779022", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robu.in (₹92,546.36)"], "amount": 7143.0, "file": "Online_Invoices (₹2,04,102.00)/Robu.in (₹92,546.36)/9. invoice 3779022 ( 7143).pdf", "sourceName": "9. invoice 3779022 ( 7143).pdf", "primaryId": 11, "relatedIds": [14, 16, 20], "mappingSourceName": "9. ESP32-WROOM-32D (2), Bluetooth-WiFi-30A Relay Modules (5), Buck Converters (2), SanDisk 128GB microSDXC (1) (invoice 3779022) (7143).pdf"}, {"name": "10. invoice 3781435 (14146).pdf", "serial": 10, "reference": "invoice 3781435", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robu.in (₹92,546.36)"], "amount": 14146.0, "file": "Online_Invoices (₹2,04,102.00)/Robu.in (₹92,546.36)/10. invoice 3781435 (14146).pdf", "sourceName": "10. invoice 3781435 (14146).pdf", "primaryId": 19, "relatedIds": [], "mappingSourceName": "10. Raspberry Pi 4 Model B 4GB RAM, KKSB Aluminum Case, Official 15.3W USB-C Power Supply (invoice 3781435) (14146).pdf"}, {"name": "11. invoice 3788950 (27525).pdf", "serial": 11, "reference": "invoice 3788950", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robu.in (₹92,546.36)"], "amount": 27525.0, "file": "Online_Invoices (₹2,04,102.00)/Robu.in (₹92,546.36)/11. invoice 3788950 (27525).pdf", "sourceName": "11. invoice 3788950 (27525).pdf", "primaryId": 12, "relatedIds": [], "mappingSourceName": "11. JXBS-3001-TR RS485 7-1 Soil Sensors (PH, EC, NPK, Temp, Moisture) x 3 (invoice 3788950) (27525).pdf"}, {"name": "12. invoice 3794009 (5352).pdf", "serial": 12, "reference": "invoice 3794009", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Robu.in (₹92,546.36)"], "amount": 5352.0, "file": "Online_Invoices (₹2,04,102.00)/Robu.in (₹92,546.36)/12. invoice 3794009 (5352).pdf", "sourceName": "12. invoice 3794009 (5352).pdf", "primaryId": 2, "relatedIds": [], "mappingSourceName": "12. Panasonic NCR18650GA 3300mAh Li-Ion Battery x 8 (invoice 3794009) (5352).pdf"}, {"name": "1. #137954 (800).pdf", "serial": 1, "reference": "#137954", "category": "Online_Invoices (₹2,04,102.00)", "folders": ["Tanotis (₹800.00)"], "amount": 800.0, "file": "Online_Invoices (₹2,04,102.00)/Tanotis (₹800.00)/1. #137954 (800).pdf", "sourceName": "1. #137954 (800).pdf", "primaryId": 17, "relatedIds": [], "mappingSourceName": "1. SparkFun RJ11 Breakout x 2 (#137954) (800).pdf"}, {"name": "1. H 45728366(2123).pdf", "serial": 1, "reference": "H 45728366", "category": "Subscriptions _ Domains (₹3,301.00)", "folders": ["Hostinger (₹3,300.46)"], "amount": 2123.0, "file": "Subscriptions _ Domains (₹3,301.00)/Hostinger (₹3,300.46)/1. H 45728366(2123).pdf", "sourceName": "1. H 45728366(2123).pdf", "primaryId": 23, "relatedIds": [], "mappingSourceName": "1. .IN Domain v2vtech.in (3-year registration- Jun 25, 2026 - Jun 25, 2029) (H 45728366) (2123).pdf"}, {"name": "2. H 52360748(825).pdf", "serial": 2, "reference": "H 52360748", "category": "Subscriptions _ Domains (₹3,301.00)", "folders": ["Hostinger (₹3,300.46)"], "amount": 825.0, "file": "Subscriptions _ Domains (₹3,301.00)/Hostinger (₹3,300.46)/2. H 52360748(825).pdf", "sourceName": "2. H 52360748(825).pdf", "primaryId": 23, "relatedIds": [], "mappingSourceName": "2. Unlimited Web Hosting (Oct 08, 2026 - Nov 08, 2026) (H 52360748) (825).pdf"}, {"name": "3. H 54029410(353).pdf", "serial": 3, "reference": "H 54029410", "category": "Subscriptions _ Domains (₹3,301.00)", "folders": ["Hostinger (₹3,300.46)"], "amount": 353.0, "file": "Subscriptions _ Domains (₹3,301.00)/Hostinger (₹3,300.46)/3. H 54029410(353).pdf", "sourceName": "3. H 54029410(353).pdf", "primaryId": 23, "relatedIds": [], "mappingSourceName": "3. Premium Business Email v2vtech.in (Nov 02, 2026 - Dec 02, 2026) (H 54029410) (353).pdf"}], "categories": ["Land _ Suppliers (₹2,72,124.00)", "Local_Vendors _ Services (₹15,746.00)", "Online_Invoices (₹2,04,102.00)", "Subscriptions _ Domains (₹3,301.00)"], "duplicates": [{"name": "Stationary Things(684) Voucher Pad.pdf", "amount": 684.0, "file": "Local_Vendors _ Services (₹15,746.00)/Andavar_Stores (₹684.00)/Stationary Things(684) Voucher Pad.pdf", "category": "Local_Vendors _ Services (₹15,746.00)", "folders": ["Andavar_Stores (₹684.00)"]}, {"name": "Friends mobile Power Bank(900) Voucher Pad.pdf", "amount": 900.0, "file": "Local_Vendors _ Services (₹15,746.00)/Friends_Mobiles (₹900.00)/Friends mobile Power Bank(900) Voucher Pad.pdf", "category": "Local_Vendors _ Services (₹15,746.00)", "folders": ["Friends_Mobiles (₹900.00)"]}, {"name": "SK Metals Plastic containers(325) Voucher Pad.pdf", "amount": 325.0, "file": "Local_Vendors _ Services (₹15,746.00)/SK_Metals (₹325.00)/SK Metals Plastic containers(325) Voucher Pad.pdf", "category": "Local_Vendors _ Services (₹15,746.00)", "folders": ["SK_Metals (₹325.00)"]}]};
+const items = SOURCE.items;
+const bills = SOURCE.bills;
+const duplicates = SOURCE.duplicates || [];
+
+const fx = 493000.00 / 3920.00;
+const remarks = {};
+
+function getTotals() {
+  const appGBP = items.reduce((s, i) => s + (Number(i.budgetGBP) || 0), 0);
+  const appINR = items.reduce((s, i) => s + (Number(i.budgetINR) || 0), 0);
+  const actGBP = items.reduce((s, i) => s + (Number(i.actualGBP) || 0), 0);
+  const actINR = items.reduce((s, i) => s + (Number(i.actualINR) || 0), 0);
+  return { approvedGBP: appGBP, approvedINR: appINR, actualGBP: actGBP, actualINR: actINR };
+}
+
+const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = (n, c) => new Intl.NumberFormat(c === "GBP" ? "en-GB" : "en-IN", {
+  style: "currency",
+  currency: c,
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+}).format(Number(n) || 0);
+
+function billUrl(file) {
+  return "./" + String(file || "").split("/").map(encodeURIComponent).join("/");
+}
+
+function folderLabel(raw) {
+  const base = String(raw || "").replace(/\s+\([^)]*\)$/, "").trim();
+  const map = {
+    "Land _ Suppliers": "Land & Suppliers",
+    "Local_Vendors _ Services": "Local Vendors & Services",
+    "Online_Invoices": "Online Invoices",
+    "Subscriptions _ Domains": "Subscriptions & Domains"
+  };
+  return map[base] || base.replace(/_/g, " ");
+}
+
+function vendorLabel(bill) {
+  const f = (bill.folders || []).slice(-1)[0] || "General";
+  return f.replace(/\s+\([^)]*\)$/, "").replace(/_/g, " ").trim();
+}
+
+function subFolderPath(bill) {
+  const parts = (bill.folders || []).map(p => p.replace(/\s+\([^)]*\)$/, "").replace(/_/g, " ").trim());
+  return parts.join(" / ") || "General";
+}
+
+function statusOf(item) {
+  const a = Number(item.actualINR) || 0;
+  const b = Number(item.budgetINR) || 0;
+  const t = 0.005;
+  if (a > b + t) return "OVER BUDGET";
+  if (Math.abs(a - b) <= t) return "FULLY UTILIZED";
+  if (a > t) return "UNDER BUDGET";
+  return "NOT UTILIZED";
+}
+
+function statusClass(s) {
+  return s === "OVER BUDGET" ? "over" : s === "UNDER BUDGET" ? "under" : s === "NOT UTILIZED" ? "not-used" : "fully";
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+/* Navigation */
+let activeView = "overview";
+function switchView(view) {
+  activeView = view;
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  document.querySelectorAll(".view-panel").forEach(p => p.classList.toggle("active", p.id === "view-" + view));
+  document.getElementById("sidebar").classList.remove("open");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelector(".sidebar-nav").addEventListener("click", e => {
+  const btn = e.target.closest("[data-view]");
+  if (btn) switchView(btn.dataset.view);
+});
+document.getElementById("menuToggle").onclick = () => document.getElementById("sidebar").classList.toggle("open");
+document.getElementById("goBillsOverall").onclick = () => { selectedFolder = ""; syncFolderUI(); switchView("bills"); };
+document.getElementById("goBudgetItems").onclick = () => switchView("items");
+
+/* Overview Rendering */
+function renderOverview() {
+  const { approvedGBP, approvedINR, actualGBP, actualINR } = getTotals();
+  const pct = approvedINR > 0 ? (actualINR / approvedINR) * 100 : 0;
+  const diffGBP = actualGBP - approvedGBP;
+  const diffINR = actualINR - approvedINR;
+
+  document.getElementById("overview-kpis").innerHTML = `
+    <div class="kpi-card tint-blue">
+      <div class="kpi-icon blue">&#163;</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Approved Budget</div>
+        <div class="kpi-val">${money(approvedGBP, "GBP")}</div>
+        <div class="kpi-sub">INR ${money(approvedINR, "INR")}</div>
+      </div>
+    </div>
+    <div class="kpi-card tint-cyan">
+      <div class="kpi-icon cyan">&#8377;</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Actual Expenditure</div>
+        <div class="kpi-val">${money(actualGBP, "GBP")}</div>
+        <div class="kpi-sub">INR ${money(actualINR, "INR")}</div>
+      </div>
+    </div>
+    <div class="kpi-card tint-red">
+      <div class="kpi-icon red">&#8599;</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Net Variance (Overrun)</div>
+        <div class="kpi-val text-red">${money(diffGBP, "GBP")}</div>
+        <div class="kpi-sub text-red">INR ${money(diffINR, "INR")}</div>
+      </div>
+    </div>
+    <div class="kpi-card tint-purple">
+      <div class="kpi-icon purple">&#128196;</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Verified Bills</div>
+        <div class="kpi-val">${bills.length}</div>
+        <div class="kpi-sub">Across 4 major folders</div>
+      </div>
+    </div>
+    <div class="kpi-card tint-green">
+      <svg class="ring-wrap" viewBox="0 0 44 44">
+        <circle cx="22" cy="22" r="18" fill="none" stroke="#d5efe3" stroke-width="5"/>
+        <circle cx="22" cy="22" r="18" fill="none" stroke="#16805a" stroke-width="5" stroke-dasharray="113.1" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 22 22)"/>
+      </svg>
+      <div class="kpi-body">
+        <div class="kpi-label">Budget Utilisation</div>
+        <div class="kpi-val text-green">${pct.toFixed(2)}%</div>
+        <div class="kpi-sub text-amber">Slight overrun (+0.46%)</div>
+      </div>
+    </div>
+  `;
+
+  // Budget vs Actual SVG Bar Chart
+  const maxV = Math.max(approvedGBP, actualGBP) * 1.15;
+  const h1 = Math.round((approvedGBP / maxV) * 120);
+  const h2 = Math.round((actualGBP / maxV) * 120);
+  document.getElementById("chart-budget-vs-actual").innerHTML = `
+    <div class="chart-split">
+      <svg width="210" height="165" viewBox="0 0 210 165" aria-label="Budget vs Actual Spend">
+        <line x1="25" y1="138" x2="195" y2="138" stroke="#cbd5e1" stroke-width="1.5"/>
+        <rect x="46" y="${138 - h1}" width="46" height="${h1}" rx="6" fill="#1677ff"/>
+        <text x="69" y="${131 - h1}" text-anchor="middle" font-size="11" font-weight="700" fill="#13263c">${money(approvedGBP, "GBP")}</text>
+        <text x="69" y="154" text-anchor="middle" font-size="11" fill="#607285">Approved</text>
+        <rect x="118" y="${138 - h2}" width="46" height="${h2}" rx="6" fill="#13c2c2"/>
+        <text x="141" y="${131 - h2}" text-anchor="middle" font-size="11" font-weight="700" fill="#13263c">${money(actualGBP, "GBP")}</text>
+        <text x="141" y="154" text-anchor="middle" font-size="11" fill="#607285">Actual</text>
+      </svg>
+      <div class="legend-list">
+        <div class="legend-item"><span class="legend-dot" style="background:#1677ff"></span><div><strong>Approved Budget</strong><span>${money(approvedGBP,"GBP")} / ${money(approvedINR,"INR")}</span></div></div>
+        <div class="legend-item"><span class="legend-dot" style="background:#13c2c2"></span><div><strong>Actual Expenditure</strong><span>${money(actualGBP,"GBP")} / ${money(actualINR,"INR")}</span></div></div>
+        <div class="legend-item"><span class="legend-dot" style="background:#cf2e2e"></span><div><strong>Difference (Overrun)</strong><span class="text-red">+${money(diffGBP,"GBP")} / +${money(diffINR,"INR")}</span></div></div>
+      </div>
+    </div>
+  `;
+
+  // Status Distribution Donut
+  const counts = {
+    over: items.filter(i => statusOf(i) === "OVER BUDGET").length,
+    under: items.filter(i => statusOf(i) === "UNDER BUDGET").length,
+    not: items.filter(i => statusOf(i) === "NOT UTILIZED").length,
+    full: items.filter(i => statusOf(i) === "FULLY UTILIZED").length
+  };
+  const segs = [
+    { label: "Over Budget", count: counts.over, color: "#e5484d" },
+    { label: "Under Budget", count: counts.under, color: "#16a34a" },
+    { label: "Not Utilized", count: counts.not, color: "#94a3b8" },
+    { label: "Fully Utilized", count: counts.full, color: "#1677ff" }
+  ].filter(s => s.count > 0);
+  const circ = 2 * Math.PI * 50;
+  let offset = 0;
+  const circles = segs.map(s => {
+    const len = (s.count / items.length) * circ;
+    const c = `<circle cx="70" cy="70" r="50" fill="none" stroke="${s.color}" stroke-width="20" stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 70 70)"/>`;
+    offset += len;
+    return c;
+  }).join("");
+
+  document.getElementById("chart-status-dist").innerHTML = `
+    <div class="chart-split">
+      <svg width="140" height="140" viewBox="0 0 140 140" aria-label="Budget Status Distribution">
+        ${circles}
+        <text x="70" y="67" text-anchor="middle" font-size="20" font-weight="800" fill="#13263c">${items.length}</text>
+        <text x="70" y="83" text-anchor="middle" font-size="11.5" fill="#607285">Items</text>
+      </svg>
+      <div class="legend-list">
+        ${segs.map(s => `<div class="legend-item"><span class="legend-dot" style="background:${s.color}"></span><div><strong>${s.label}: ${s.count} (${((s.count/items.length)*100).toFixed(1)}%)</strong></div></div>`).join("")}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("overview-summary").innerHTML = `
+    <div class="summary-row"><span>Total Approved Items</span><strong>${items.length}</strong></div>
+    <div class="summary-row"><span>Total Verified Bills</span><strong>${bills.length}</strong></div>
+    <div class="summary-row"><span>Within / Under Budget</span><strong class="text-green">${counts.under}</strong></div>
+    <div class="summary-row"><span>Over Budget Items</span><strong class="text-red">${counts.over}</strong></div>
+    <div class="summary-row"><span>Not Utilized Items</span><strong>${counts.not}</strong></div>
+  `;
+
+  renderFolderHeroCards("overview-folders", true);
+}
+
+/* Folder Hero Cards (used on Overview & Bills) */
+let selectedFolder = "";
+function renderFolderHeroCards(containerId, jumpToBills) {
+  const allTotal = bills.reduce((s, b) => s + Number(b.amount || 0), 0);
+  const tiles = [
+    {
+      key: "",
+      name: "All Bills (Overall)",
+      count: bills.length,
+      amount: allTotal,
+      sub: "Complete 86-bill register"
+    },
+    ...SOURCE.categories.map(cat => {
+      const fb = bills.filter(b => b.category === cat);
+      const fc = duplicates.filter(d => d.category === cat);
+      const sum = fb.reduce((s, b) => s + Number(b.amount || 0), 0);
+      return {
+        key: cat,
+        name: folderLabel(cat),
+        count: fb.length,
+        amount: sum,
+        sub: fc.length ? `+${fc.length} support copies` : `${new Set(fb.map(vendorLabel)).size} vendor(s)`
+      };
+    })
+  ];
+
+  document.getElementById(containerId).innerHTML = tiles.map(t => `
+    <button type="button" class="folder-tile ${selectedFolder === t.key && !jumpToBills ? "active" : ""}" data-folder-key="${esc(t.key)}">
+      <div class="folder-tile-top">
+        <span class="folder-badge-icon">${t.key === "" ? "&#128203;" : "&#128193;"}</span>
+        <span class="folder-count-tag">${t.count} bills</span>
+      </div>
+      <div class="folder-tile-name">${esc(t.name)}</div>
+      <div class="folder-tile-amount">${money(t.amount, "INR")}</div>
+      <div class="folder-tile-sub">${esc(t.sub)}</div>
+    </button>
+  `).join("");
+
+  document.getElementById(containerId).onclick = e => {
+    const tile = e.target.closest("[data-folder-key]");
+    if (!tile) return;
+    selectedFolder = tile.dataset.folderKey;
+    selectedSubFolder = "";
+    billsViewMode = selectedFolder ? "grouped" : "table";
+    syncFolderUI();
+    if (jumpToBills) switchView("bills");
+  };
+}
+
+/* Budget Items View */
+let selectedItemNo = items[0].itemNo;
+
+function getFilteredItems() {
+  const q = document.getElementById("itemSearch").value.trim().toLowerCase();
+  const st = document.getElementById("itemStatusFilter").value;
+  const sort = document.getElementById("itemSort").value;
+
+  let out = items.filter(i => {
+    const text = `${i.itemNo} LP-${String(i.itemNo).padStart(2,"0")} ${i.description} ${i.billRefs || ""}`.toLowerCase();
+    return (!q || text.includes(q)) && (!st || statusOf(i) === st);
+  });
+
+  if (sort === "budget-desc") out = out.slice().sort((a, b) => b.budgetINR - a.budgetINR);
+  else if (sort === "actual-desc") out = out.slice().sort((a, b) => b.actualINR - a.actualINR);
+  else if (sort === "bills-desc") out = out.slice().sort((a, b) => b.billCount - a.billCount);
+  return out;
+}
+
+function renderItems() {
+  const { approvedGBP, approvedINR, actualGBP, actualINR } = getTotals();
+  const list = getFilteredItems();
+  const countEl = document.getElementById("itemsCountLabel");
+  if (countEl) countEl.textContent = items.length;
+  const billSum = items.reduce((s, i) => s + (Number(i.billCount) || 0), 0);
+
+  document.getElementById("itemsTbody").innerHTML = list.map(i => {
+    const st = statusOf(i);
+    const sc = statusClass(st);
+    const varGBP = (Number(i.actualGBP) || 0) - (Number(i.budgetGBP) || 0);
+    const active = Number(selectedItemNo) === Number(i.itemNo) ? "selected-row" : "";
+
+    return `
+      <tr class="${active}" data-item-no="${i.itemNo}">
+        <td>${i.serial}</td>
+        <td><strong>LP-${String(i.itemNo).padStart(2,"0")}</strong></td>
+        <td><strong>${esc(i.description)}</strong></td>
+        <td class="num">${esc(i.quantity)}</td>
+        <td class="num">${money(i.budgetGBP, "GBP")}</td>
+        <td class="num">${money(i.budgetINR, "INR")}</td>
+        <td class="num">${money(i.actualGBP, "GBP")}</td>
+        <td class="num">${money(i.actualINR, "INR")}</td>
+        <td class="num ${varGBP > 0.005 ? "text-red" : "text-green"}">${varGBP > 0 ? "+" : ""}${money(varGBP, "GBP")}</td>
+        <td class="num">${i.billCount}</td>
+        <td><span class="badge ${sc}">${st}</span></td>
+      </tr>
+    `;
+  }).join("");
+
+  document.getElementById("itemsTfoot").innerHTML = `
+    <tr>
+      <td colspan="4">GRAND TOTAL (${items.length} Items)</td>
+      <td class="num">${money(approvedGBP, "GBP")}</td>
+      <td class="num">${money(approvedINR, "INR")}</td>
+      <td class="num">${money(actualGBP, "GBP")}</td>
+      <td class="num">${money(actualINR, "INR")}</td>
+      <td class="num ${actualGBP - approvedGBP > 0.005 ? "text-red" : "text-green"}">${actualGBP - approvedGBP > 0 ? "+" : ""}${money(actualGBP - approvedGBP, "GBP")}</td>
+      <td class="num">${billSum}</td>
+      <td><span class="badge ${actualINR - approvedINR > 0.005 ? "over" : "under"}">${actualINR - approvedINR > 0.005 ? "Overrun" : "Remaining"}: ${money(Math.abs(actualINR - approvedINR), "INR")}</span></td>
+    </tr>
+  `;
+}
+
+function renderItemDrawer(itemNo) {
+  selectedItemNo = itemNo;
+  const item = items.find(x => Number(x.itemNo) === Number(itemNo));
+  if (!item) return;
+  const st = statusOf(item);
+  const sc = statusClass(st);
+  const linked = bills.filter(b => Number(b.primaryId) === Number(item.itemNo));
+  const varGBP = (Number(item.actualGBP) || 0) - (Number(item.budgetGBP) || 0);
+  const varINR = (Number(item.actualINR) || 0) - (Number(item.budgetINR) || 0);
+
+  document.getElementById("itemDrawerTitle").textContent = `Item Details – LP-${String(item.itemNo).padStart(2,"0")}`;
+  document.getElementById("itemDrawerBody").innerHTML = `
+    <h4 style="margin:0 0 10px;font-size:15px">${esc(item.description)}</h4>
+    <div class="kv-list">
+      <div class="kv-row"><span>Approved Budget</span><strong>${money(item.budgetGBP,"GBP")} / ${money(item.budgetINR,"INR")}</strong></div>
+      <div class="kv-row"><span>Actual Expenditure</span><strong>${money(item.actualGBP,"GBP")} / ${money(item.actualINR,"INR")}</strong></div>
+      <div class="kv-row"><span>Remaining</span><strong>${money(item.remainingGBP,"GBP")} / ${money(item.remainingINR,"INR")}</strong></div>
+      <div class="kv-row"><span>Variance</span><strong class="${varGBP > 0.005 ? "text-red" : "text-green"}">${varGBP > 0 ? "+" : ""}${money(varGBP,"GBP")} / ${money(varINR,"INR")}</strong></div>
+      <div class="kv-row"><span>Verified Bill Count</span><strong>${linked.length}</strong></div>
+      <div class="kv-row"><span>Status</span><span class="badge ${sc}">${st}</span></div>
+    </div>
+
+    <strong style="font-size:13px">Linked Bills (${linked.length})</strong>
+    <div class="bill-ref-list">
+      ${linked.length ? linked.map((b, idx) => `
+        <div class="bill-ref-item">
+          <div>
+            <div class="bill-ref-name">Bill ${idx + 1}: ${esc(b.name)}</div>
+            <div class="bill-ref-meta">${esc(folderLabel(b.category))} &bull; ${money(b.amount, "INR")}</div>
+          </div>
+          <button type="button" class="btn sm primary" data-open-bill="${esc(b.file)}" data-bill-title="${esc(b.name)}">Open</button>
+        </div>
+      `).join("") : '<div class="bill-ref-item">No original bill linked for this item.</div>'}
+    </div>
+  `;
+  renderItems();
+}
+
+document.getElementById("itemsTbody").addEventListener("click", e => {
+  const row = e.target.closest("tr[data-item-no]");
+  if (row) renderItemDrawer(row.dataset.itemNo);
+});
+document.getElementById("itemDrawerBody").addEventListener("click", e => {
+  const btn = e.target.closest("[data-open-bill]");
+  if (btn) openBillDialog(btn.dataset.openBill, btn.dataset.billTitle);
+});
+document.getElementById("itemSearch").addEventListener("input", renderItems);
+document.getElementById("itemStatusFilter").addEventListener("change", renderItems);
+document.getElementById("itemSort").addEventListener("change", renderItems);
+
+/* Bills & Documents View */
+let showSupportCopies = false;
+let activeBillFile = null;
+let billsViewMode = "table"; // "table" | "grouped"
+let selectedSubFolder = "";
+
+function initBillFilters() {
+  const fSel = document.getElementById("billFolderFilter");
+  SOURCE.categories.forEach(cat => {
+    const o = document.createElement("option");
+    o.value = cat;
+    o.textContent = folderLabel(cat);
+    fSel.appendChild(o);
+  });
+
+  const vSel = document.getElementById("billVendorFilter");
+  [...new Set(bills.map(vendorLabel))].sort().forEach(v => {
+    const o = document.createElement("option");
+    o.value = v;
+    o.textContent = v;
+    vSel.appendChild(o);
+  });
+
+  const iSel = document.getElementById("billItemFilter");
+  items.forEach(i => {
+    const o = document.createElement("option");
+    o.value = String(i.itemNo);
+    o.textContent = `LP-${String(i.itemNo).padStart(2,"0")} — ${i.description}`;
+    iSel.appendChild(o);
+  });
+}
+
+function renderSubfolderChips() {
+  const bar = document.getElementById("subfolders-bar");
+  if (!selectedFolder) {
+    bar.innerHTML = "";
+    return;
+  }
+  const folderBills = bills.filter(b => b.category === selectedFolder);
+  const subMap = new Map();
+  folderBills.forEach(b => {
+    const key = subFolderPath(b);
+    if (!subMap.has(key)) subMap.set(key, { count: 0, amount: 0 });
+    const entry = subMap.get(key);
+    entry.count += 1;
+    entry.amount += Number(b.amount || 0);
+  });
+
+  const chips = [...subMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  bar.innerHTML = `
+    <button type="button" class="subfolder-chip ${selectedSubFolder === "" ? "active" : ""}" data-subfolder="">
+      <span>All Sub-folders (${chips.length})</span>
+      <span class="chip-meta">${folderBills.length} bills</span>
+    </button>
+    ${chips.map(([name, info]) => `
+      <button type="button" class="subfolder-chip ${selectedSubFolder === name ? "active" : ""}" data-subfolder="${esc(name)}">
+        <span>&#128194; ${esc(name)}</span>
+        <span class="chip-meta">${info.count} &bull; ${money(info.amount, "INR")}</span>
+      </button>
+    `).join("")}
+  `;
+  bar.onclick = e => {
+    const chip = e.target.closest("[data-subfolder]");
+    if (!chip) return;
+    selectedSubFolder = chip.dataset.subfolder;
+    renderSubfolderChips();
+    renderBills();
+  };
+}
+
+function syncFolderUI() {
+  document.getElementById("billFolderFilter").value = selectedFolder;
+  renderFolderHeroCards("bills-folder-cards", false);
+  renderSubfolderChips();
+  const heading = selectedFolder ? folderLabel(selectedFolder) + " – Separated Sub-folders" : (billsViewMode === "grouped" ? "All 4 Major Folders – Separated View" : "All Bills – Overall View");
+  document.getElementById("billsHeading").textContent = heading;
+  document.getElementById("showAllBillsBtn").classList.toggle("primary", billsViewMode === "table" && !selectedFolder);
+  document.getElementById("modeGroupedBtn").classList.toggle("primary", billsViewMode === "grouped");
+  renderBills();
+}
+
+function getFilteredBills() {
+  const q = document.getElementById("billSearch").value.trim().toLowerCase();
+  const folder = document.getElementById("billFolderFilter").value;
+  const vendor = document.getElementById("billVendorFilter").value;
+  const itemId = document.getElementById("billItemFilter").value;
+
+  const pool = showSupportCopies
+    ? [...bills.map(b => ({ ...b, isSupport: false })), ...duplicates.map(d => ({ ...d, isSupport: true }))]
+    : bills.map(b => ({ ...b, isSupport: false }));
+
+  return pool.filter(b => {
+    if (folder && b.category !== folder) return false;
+    if (selectedSubFolder && subFolderPath(b) !== selectedSubFolder) return false;
+    if (vendor && vendorLabel(b) !== vendor) return false;
+    if (itemId && String(b.primaryId) !== itemId) return false;
+    if (q) {
+      const itemDesc = items.find(i => i.itemNo === b.primaryId)?.description || "";
+      const hay = `${b.name} ${b.reference || ""} ${b.mappingSourceName || ""} ${vendorLabel(b)} ${folderLabel(b.category)} LP-${String(b.primaryId||"").padStart(2,"0")} ${itemDesc}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderBills() {
+  const { approvedGBP, approvedINR, actualGBP, actualINR } = getTotals();
+  const list = getFilteredBills();
+  const verifiedList = list.filter(b => !b.isSupport);
+  const sumINR = verifiedList.reduce((s, b) => s + Number(b.amount || 0), 0);
+  const sumGBP = sumINR / fx;
+
+  document.getElementById("bills-kpis").innerHTML = `
+    <div class="kpi-card tint-blue">
+      <div class="kpi-icon blue">&#128196;</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Visible Bills</div>
+        <div class="kpi-val">${verifiedList.length}</div>
+        <div class="kpi-sub">${showSupportCopies ? "+" + list.filter(b=>b.isSupport).length + " support copies" : "Verified invoices"}</div>
+      </div>
+    </div>
+    <div class="kpi-card tint-green">
+      <div class="kpi-icon green">&#10003;</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Verified Share</div>
+        <div class="kpi-val text-green">${((verifiedList.length / bills.length) * 100).toFixed(1)}%</div>
+        <div class="kpi-sub">Of 86 workbook bills</div>
+      </div>
+    </div>
+    <div class="kpi-card tint-cyan">
+      <div class="kpi-icon cyan">&#163;</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Selected Spend</div>
+        <div class="kpi-val">${money(sumGBP, "GBP")}</div>
+        <div class="kpi-sub">INR ${money(sumINR, "INR")}</div>
+      </div>
+    </div>
+    <div class="kpi-card tint-purple">
+      <div class="kpi-icon purple">&#8377;</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Approved Budget</div>
+        <div class="kpi-val">${money(approvedGBP, "GBP")}</div>
+        <div class="kpi-sub">INR ${money(approvedINR, "INR")}</div>
+      </div>
+    </div>
+    <div class="kpi-card tint-red">
+      <div class="kpi-icon red">&#8599;</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Project Variance</div>
+        <div class="kpi-val text-red">${money(actualGBP - approvedGBP, "GBP")}</div>
+        <div class="kpi-sub text-red">INR ${money(actualINR - approvedINR, "INR")}</div>
+      </div>
+    </div>
+  `;
+
+  // Charts on Bills tab
+  const folderColors = ["#1677ff", "#13c2c2", "#6c3ce9", "#f59e0b"];
+  const folderStats = SOURCE.categories.map((cat, idx) => {
+    const fb = bills.filter(b => b.category === cat);
+    return {
+      name: folderLabel(cat),
+      count: fb.length,
+      amount: fb.reduce((s, b) => s + Number(b.amount || 0), 0),
+      color: folderColors[idx % folderColors.length]
+    };
+  });
+  const maxFolderCount = Math.max(...folderStats.map(f => f.count), 1);
+  document.getElementById("chart-bills-folder").innerHTML = folderStats.map(f => `
+    <div class="hbar-row">
+      <div class="hbar-label" title="${esc(f.name)}">${esc(f.name)}</div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:${(f.count/maxFolderCount)*100}%;background:${f.color}"></div></div>
+      <div class="hbar-val">${f.count}</div>
+    </div>
+  `).join("");
+
+  const vendorCounts = new Map();
+  bills.forEach(b => {
+    const v = vendorLabel(b);
+    vendorCounts.set(v, (vendorCounts.get(v) || 0) + 1);
+  });
+  const topVendors = [...vendorCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const maxVC = Math.max(...topVendors.map(v => v[1]), 1);
+  document.getElementById("chart-bills-vendor").innerHTML = topVendors.map(([v, c], idx) => `
+    <div class="hbar-row">
+      <div class="hbar-label" title="${esc(v)}">${esc(v)}</div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:${(c/maxVC)*100}%;background:${folderColors[idx % folderColors.length]}"></div></div>
+      <div class="hbar-val">${c}</div>
+    </div>
+  `).join("");
+
+  const totalSpend = folderStats.reduce((s, f) => s + f.amount, 0) || 1;
+  const circ = 2 * Math.PI * 48;
+  let off = 0;
+  const arcs = folderStats.map(f => {
+    const len = (f.amount / totalSpend) * circ;
+    const arc = `<circle cx="65" cy="65" r="48" fill="none" stroke="${f.color}" stroke-width="18" stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-off}" transform="rotate(-90 65 65)"/>`;
+    off += len;
+    return arc;
+  }).join("");
+  document.getElementById("chart-spend-folder").innerHTML = `
+    <div class="chart-split">
+      <svg width="130" height="130" viewBox="0 0 130 130">
+        ${arcs}
+        <text x="65" y="62" text-anchor="middle" font-size="12" font-weight="800" fill="#13263c">${money(totalSpend/fx,"GBP")}</text>
+        <text x="65" y="77" text-anchor="middle" font-size="10.5" fill="#607285">Total</text>
+      </svg>
+      <div class="legend-list">
+        ${folderStats.map(f => `<div class="legend-item"><span class="legend-dot" style="background:${f.color}"></span><div><strong>${esc(f.name)}</strong><span>${money(f.amount,"INR")} (${((f.amount/totalSpend)*100).toFixed(1)}%)</span></div></div>`).join("")}
+      </div>
+    </div>
+  `;
+
+  const renderBillRow = (b, idx) => {
+    const url = billUrl(b.file);
+    const isSel = activeBillFile === b.file ? "selected-row" : "";
+    const itemTag = b.primaryId ? `LP-${String(b.primaryId).padStart(2,"0")}` : "Support";
+    const statusBadge = b.isSupport
+      ? '<span class="badge support">Support Copy</span>'
+      : '<span class="badge verified">Verified</span>';
+    return `
+      <tr class="${isSel}" data-bill-file="${esc(b.file)}" data-bill-name="${esc(b.name)}" data-bill-meta="${esc(folderLabel(b.category))} &bull; ${esc(subFolderPath(b))} &bull; ${money(b.amount,"INR")}">
+        <td>${idx + 1}</td>
+        <td>
+          <strong>${esc(b.name)}</strong>
+          ${b.reference ? `<div style="font-size:11.5px;color:var(--muted)">Ref: ${esc(b.reference)}</div>` : ""}
+        </td>
+        <td>
+          <div>${esc(folderLabel(b.category))}</div>
+          <div style="font-size:11.5px;color:var(--muted)">${esc(subFolderPath(b))}</div>
+        </td>
+        <td><strong>${itemTag}</strong></td>
+        <td class="num">${money(Number(b.amount || 0) / fx, "GBP")}</td>
+        <td class="num">${money(b.amount, "INR")}</td>
+        <td>${statusBadge}</td>
+        <td style="white-space:nowrap">
+          <button type="button" class="btn sm primary" data-preview-bill="1">View</button>
+          ${b.file ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Tab</a>` : ""}
+        </td>
+      </tr>
+    `;
+  };
+
+  document.getElementById("billsTbody").innerHTML = list.map(renderBillRow).join("") || '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted)">No bills match the current filters.</td></tr>';
+
+  const tableCard = document.getElementById("billsTableCard");
+  const groupedWrap = document.getElementById("billsGroupedWrap");
+  if (billsViewMode === "grouped") {
+    tableCard.style.display = "none";
+    groupedWrap.style.display = "flex";
+    const byMajor = new Map();
+    list.forEach(b => {
+      if (!byMajor.has(b.category)) byMajor.set(b.category, []);
+      byMajor.get(b.category).push(b);
+    });
+    if (!byMajor.size) {
+      groupedWrap.innerHTML = '<div class="panel-card" style="text-align:center;color:var(--muted)">No bills match the current filters.</div>';
+    } else {
+      groupedWrap.innerHTML = [...byMajor.entries()].map(([cat, catBills]) => {
+        const catVerified = catBills.filter(b => !b.isSupport);
+        const catTotal = catVerified.reduce((s, b) => s + Number(b.amount || 0), 0);
+        const bySub = new Map();
+        catBills.forEach(b => {
+          const sp = subFolderPath(b);
+          if (!bySub.has(sp)) bySub.set(sp, []);
+          bySub.get(sp).push(b);
+        });
+        const subHtml = [...bySub.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([subName, subBills]) => {
+          const subVer = subBills.filter(b => !b.isSupport);
+          const subTotal = subVer.reduce((s, b) => s + Number(b.amount || 0), 0);
+          return `
+            <details class="sub-group-details" open>
+              <summary>
+                <span>&#128194; ${esc(subName)}</span>
+                <span class="sub-group-meta">${subVer.length} bill${subVer.length===1?"":"s"} &bull; ${money(subTotal, "INR")} (${money(subTotal/fx, "GBP")})</span>
+              </summary>
+              <div style="overflow-x:auto">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Bill / Invoice</th>
+                      <th>Folder Path</th>
+                      <th>Item</th>
+                      <th class="num">Amount (&pound;)</th>
+                      <th class="num">Amount (&#8377;)</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>${subBills.map(renderBillRow).join("")}</tbody>
+                </table>
+              </div>
+            </details>
+          `;
+        }).join("");
+        return `
+          <section class="major-group-card">
+            <div class="major-group-head">
+              <h4>&#128193; ${esc(folderLabel(cat))}</h4>
+              <span>${bySub.size} sub-folder${bySub.size===1?"":"s"} &bull; ${catVerified.length} bills &bull; ${money(catTotal, "INR")} (${money(catTotal/fx, "GBP")})</span>
+            </div>
+            <div class="major-group-body">${subHtml}</div>
+          </section>
+        `;
+      }).join("");
+    }
+  } else {
+    tableCard.style.display = "block";
+    groupedWrap.style.display = "none";
+  }
+}
+
+function previewBillInPane(file, title, meta) {
+  activeBillFile = file;
+  const hasFile = Boolean(file);
+  const url = hasFile ? billUrl(file) : "";
+  const isImage = hasFile && /\.(jpg|jpeg|png|webp|gif)$/i.test(file);
+  const expandBtn = document.getElementById("expandBillBtn");
+  expandBtn.style.display = hasFile ? "inline-block" : "none";
+  expandBtn.onclick = () => { if (hasFile) openBillDialog(file, title); };
+
+  document.getElementById("billPreviewPane").innerHTML = `
+    <div style="margin-bottom:8px">
+      <div style="font-weight:800;font-size:14px;overflow-wrap:anywhere">${esc(title)}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(meta || "")}</div>
+    </div>
+    <div class="preview-frame-wrap">
+      ${!hasFile ? '<div class="preview-empty">No file attached for this bill entry.</div>' : (isImage ? `<img src="${esc(url)}" alt="${esc(title)}">` : `<iframe src="${esc(url)}" title="${esc(title)}"></iframe>`)}
+    </div>
+    ${hasFile ? `
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn primary sm" href="${esc(url)}" target="_blank" rel="noopener">Open in New Tab</a>
+        <a class="btn sm" href="${esc(url)}" download>Download Bill</a>
+        <button type="button" class="btn sm" id="paneExpandTrigger">Full Screen</button>
+      </div>
+    ` : ""}
+  `;
+  const paneTrig = document.getElementById("paneExpandTrigger");
+  if (paneTrig) paneTrig.onclick = () => openBillDialog(file, title);
+  renderBills();
+}
+
+function openBillDialog(file, title) {
+  const dlg = document.getElementById("billDialog");
+  const url = billUrl(file);
+  const isImage = /\.(jpg|jpeg|png|webp|gif)$/i.test(file);
+  document.getElementById("dialogTitle").textContent = title || "Bill Document";
+  document.getElementById("dialogDownload").href = url;
+  document.getElementById("dialogNewTab").href = url;
+  document.getElementById("dialogBody").innerHTML = isImage
+    ? `<img src="${esc(url)}" alt="${esc(title)}">`
+    : `<iframe src="${esc(url)}" title="${esc(title)}"></iframe>`;
+  dlg.showModal();
+}
+
+document.getElementById("dialogClose").onclick = () => document.getElementById("billDialog").close();
+document.getElementById("billDialog").addEventListener("click", e => {
+  if (e.target === e.currentTarget) e.currentTarget.close();
+});
+
+document.getElementById("billsTbody").addEventListener("click", e => {
+  const row = e.target.closest("tr[data-bill-file]");
+  if (!row) return;
+  previewBillInPane(row.dataset.billFile, row.dataset.billName, row.dataset.billMeta);
+});
+document.getElementById("billsGroupedWrap").addEventListener("click", e => {
+  const row = e.target.closest("tr[data-bill-file]");
+  if (!row) return;
+  previewBillInPane(row.dataset.billFile, row.dataset.billName, row.dataset.billMeta);
+});
+
+document.getElementById("showAllBillsBtn").onclick = () => {
+  selectedFolder = "";
+  selectedSubFolder = "";
+  billsViewMode = "table";
+  document.getElementById("billVendorFilter").value = "";
+  document.getElementById("billItemFilter").value = "";
+  document.getElementById("billSearch").value = "";
+  syncFolderUI();
+};
+
+document.getElementById("modeGroupedBtn").onclick = () => {
+  billsViewMode = billsViewMode === "grouped" ? "table" : "grouped";
+  syncFolderUI();
+};
+
+document.getElementById("toggleSupportBtn").onclick = e => {
+  showSupportCopies = !showSupportCopies;
+  e.target.textContent = showSupportCopies ? "Hide Supporting Copies" : "Show Supporting Copies (3)";
+  renderBills();
+};
+
+document.getElementById("billFolderFilter").addEventListener("change", e => {
+  selectedFolder = e.target.value;
+  selectedSubFolder = "";
+  billsViewMode = selectedFolder ? "grouped" : billsViewMode;
+  syncFolderUI();
+});
+document.getElementById("billVendorFilter").addEventListener("change", renderBills);
+document.getElementById("billItemFilter").addEventListener("change", renderBills);
+document.getElementById("billSearch").addEventListener("input", renderBills);
+
+/* Reports View */
+function renderReports() {
+  const total = bills.reduce((s, b) => s + Number(b.amount || 0), 0);
+  document.getElementById("reportFoldersBody").innerHTML = SOURCE.categories.map(cat => {
+    const fb = bills.filter(b => b.category === cat);
+    const fc = duplicates.filter(d => d.category === cat);
+    const amt = fb.reduce((s, b) => s + Number(b.amount || 0), 0);
+    return `
+      <tr>
+        <td><strong>${esc(folderLabel(cat))}</strong></td>
+        <td class="num">${fb.length}</td>
+        <td class="num">${fc.length}</td>
+        <td class="num">${money(amt, "INR")}</td>
+        <td class="num">${money(amt / fx, "GBP")}</td>
+        <td class="num">${((amt / total) * 100).toFixed(2)}%</td>
+        <td><button type="button" class="btn sm primary" data-jump-folder="${esc(cat)}">Open Folder</button></td>
+      </tr>
+    `;
+  }).join("");
+
+  document.getElementById("reportFoldersFoot").innerHTML = `
+    <tr>
+      <td>TOTAL (4 Major Folders)</td>
+      <td class="num">${bills.length}</td>
+      <td class="num">${duplicates.length}</td>
+      <td class="num">${money(total, "INR")}</td>
+      <td class="num">${money(total / fx, "GBP")}</td>
+      <td class="num">100.00%</td>
+      <td><button type="button" class="btn sm" id="repAllBillsBtn">All Bills</button></td>
+    </tr>
+  `;
+
+  document.getElementById("reportFoldersBody").onclick = e => {
+    const btn = e.target.closest("[data-jump-folder]");
+    if (!btn) return;
+    selectedFolder = btn.dataset.jumpFolder;
+    syncFolderUI();
+    switchView("bills");
+  };
+  document.getElementById("repAllBillsBtn").onclick = () => {
+    selectedFolder = "";
+    syncFolderUI();
+    switchView("bills");
+  };
+}
+
+/* Excel & Print Exports */
+function xmlEscape(v) {
+  return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function exportExcel() {
+  const cols = ["S. No.","Approved Item No.","Item Description","Approved Quantity","Approved Budget (GBP)","Approved Budget (INR)","Actual Expenditure (GBP)","Actual Expenditure (INR)","Variance (GBP)","Variance (INR)","Verified Bill Count","Verification Status","User Remarks","Expenditure Status"];
+  let xml = '<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Item-Wise Expenditure"><Table><Row>' + cols.map(c => `<Cell><Data ss:Type="String">${xmlEscape(c)}</Data></Cell>`).join("") + "</Row>";
+  items.forEach(i => {
+    const vals = [i.serial, i.itemNo, i.description, i.quantity, i.budgetGBP, i.budgetINR, i.actualGBP, i.actualINR, i.varianceGBP, i.varianceINR, i.billCount, i.verification || "", remarks[String(i.itemNo)] || "", statusOf(i)];
+    xml += "<Row>" + vals.map(v => typeof v === "number" ? `<Cell><Data ss:Type="Number">${v}</Data></Cell>` : `<Cell><Data ss:Type="String">${xmlEscape(v)}</Data></Cell>`).join("") + "</Row>";
+  });
+  xml += "</Table></Worksheet></Workbook>";
+  const blob = new Blob([xml], { type: "application/vnd.ms-excel" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "London_Project_Item_Wise_Expenditure.xls";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  showToast("Excel export downloaded");
+}
+
+document.getElementById("exportExcelBtn").onclick = exportExcel;
+document.getElementById("repExcelBtn").onclick = exportExcel;
+document.getElementById("printBtn").onclick = () => window.print();
+document.getElementById("repPrintBtn").onclick = () => window.print();
+
+/* Auth Gate (SHA-256) */
+const AUTH_HASH = "8421f67c2fabbe6439e5a10179278edbc15e5a7b107c9d8b33b666d869b4f138";
+const AUTH_SESSION_KEY = "v2v-london-auth-v1";
+
+async function sha256Hex(str) {
+  const buf = new TextEncoder().encode(str);
+  const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+  return [...new Uint8Array(hashBuf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function unlockDashboard() {
+  document.getElementById("loginGate").classList.add("hidden");
+  document.getElementById("appShell").style.display = "flex";
+}
+
+function lockDashboard() {
+  try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {}
+  document.getElementById("appShell").style.display = "none";
+  document.getElementById("loginGate").classList.remove("hidden");
+  document.getElementById("loginPass").value = "";
+  document.getElementById("loginError").textContent = "";
+}
+
+if (sessionStorage.getItem(AUTH_SESSION_KEY) === AUTH_HASH) {
+  unlockDashboard();
+}
+
+document.getElementById("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const u = document.getElementById("loginUser").value.trim();
+  const p = document.getElementById("loginPass").value;
+  const errEl = document.getElementById("loginError");
+  try {
+    const h = await sha256Hex(u + ":" + p);
+    if (h === AUTH_HASH) {
+      sessionStorage.setItem(AUTH_SESSION_KEY, AUTH_HASH);
+      errEl.textContent = "";
+      unlockDashboard();
+    } else {
+      errEl.textContent = "Invalid User ID or Password.";
+    }
+  } catch (_) {
+    errEl.textContent = "Browser crypto unavailable. Use HTTPS or localhost.";
+  }
+});
+
+document.getElementById("logoutBtn").onclick = lockDashboard;
+
+function refreshAllViews() {
+  const ni = document.getElementById("navItemsCount");
+  const nb = document.getElementById("navBillsCount");
+  if (ni) ni.textContent = items.length;
+  if (nb) nb.textContent = bills.length;
+  renderOverview();
+  renderItems();
+  syncFolderUI();
+  renderReports();
+}
+
+/* Initial Render */
+initBillFilters();
+refreshAllViews();
+if (items.length) renderItemDrawer(items[0].itemNo);
+if (bills.length) {
+  const first = bills[0];
+  previewBillInPane(first.file, first.name, `${folderLabel(first.category)} &bull; ${subFolderPath(first)} &bull; ${money(first.amount,"INR")}`);
+}
+</script>
+</body>
+</html>
